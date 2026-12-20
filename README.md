@@ -23,14 +23,18 @@ python data/generate_data.py
 python scripts/partA_clean_and_audit.py
 python scripts/partB_eta.py
 python scripts/partB_cancel.py
+python scripts/partB_calibration.py
 python scripts/partB_neural.py
 python scripts/partC_customer_intelligence.py
 python scripts/partD_build_index.py
 python scripts/partD_evaluate.py
+python scripts/partD_review.py
 python mlops/drift.py
 python scripts/partE_responsible.py
 python mlops/pipeline_gates.py
 python tests/api_checks.py
+python tests/guardrail_checks.py
+python tests/support_review.py
 python tests/repository_checks.py
 python scripts/partE_monitor.py
 ```
@@ -41,14 +45,18 @@ python scripts/partE_monitor.py
 | partA_clean_and_audit | 11,960 clean orders, 9,568 train and 2,392 test |
 | partB_eta | Lasso, RMSE 5.58199, full column rank with intercept |
 | partB_cancel | XGBoost, threshold 0.59, INR 5,273.83 per 1,000 |
+| partB_calibration | Brier score 0.16242, average score 36.17% vs 6.56% cancelled |
 | partB_neural | 4,609 parameters, best checkpoint at epoch 6 |
 | partC_customer_intelligence | Three segments, recommendation RMSE 1.00545 |
 | partD_build_index | 18 unit vectors of dimension 384, refund-only query |
 | partD_evaluate | 54% zero-shot and 88% few-shot accuracy, 16 policy queries and eight out-of-scope checks |
+| partD_review | 9 of 16 policy replies referred for review, including all three incorrect sources |
 | drift | Distance PSI 0.003085 before the simulated shift, 4.894525 after |
 | partE_responsible | City selection ratio 0.80346 |
 | pipeline_gates | Data quality, model and output pass |
 | api_checks | Five exact matches, invalid requests rejected and injection refused |
+| guardrail_checks | Offline redaction, safety and input checks pass |
+| support_review | Eight outside questions refused with confirmation enabled |
 | repository_checks | Training counts, hashes, all 91 operating points and saved metrics verified |
 | partE_monitor | 200 calls, P50/P95/P99 in milliseconds and 20 sample records |
 
@@ -63,6 +71,10 @@ After building the index, run `python -m uvicorn app.main:app --host 127.0.0.1 -
 ```
 
 POST /support/ask accepts `{"question":"What does ZPOL-GC-04 say?"}`. Policy retrieval uses sentence-transformers/all-MiniLM-L6-v2 with mean pooling, BM25, reciprocal rank fusion and cross-encoder/ms-marco-MiniLM-L-6-v2. Qwen/Qwen2.5-0.5B-Instruct runs locally for classification, generation and judging. The code loads these through Transformers. To use pre-downloaded checkpoints, set SUPPORT_MODELS to a directory containing the three subfolders named after the last component of each model ID. Rebuild the ignored Chroma store after cloning. Without an index the assistant refuses policy queries. Docker was unavailable here. The verification log records the local Uvicorn check.
+
+The field `cancel_probability` is the output of a class-weighted classifier. The calibration audit shows it overstates observed cancellation rates. Use the flag to prioritise review and avoid presenting the score as a percentage risk.
+
+For a stricter policy check send `{"question":"What does ZPOL-GC-04 say?","require_confirmation":true}`. With this option a conflicting or weak lexical match returns the standard refusal and records the reason in `guardrails.policy_review`. No ticket is automatically opened. The standard endpoint keeps the original evaluation protocol so the rated answers remain comparable. On the same examples used to develop the check, it withheld the three wrong sources and six good ones. It also refused all eight outside questions. Test on independent examples before adoption.
 
 ## Repository guide
 

@@ -4,7 +4,9 @@ from datetime import datetime
 from hashlib import sha256
 import json
 from pathlib import Path
+from threading import Lock
 from time import perf_counter
+from starlette.concurrency import run_in_threadpool
 from typing import Literal
 
 import joblib
@@ -34,6 +36,7 @@ class Order(BaseModel):
 
 
 class Question(BaseModel):
+    require_confirmation: bool = False
     question: str = Field(min_length=1, max_length=1500)
 
 
@@ -41,6 +44,7 @@ class Question(BaseModel):
 async def lifespan(app):
     state = app.state
     state.metrics = Metrics()
+    state.support_lock = Lock()
     state.eta_confidence = json.loads(Path("models/eta_confidence.json").read_text())["within_10_min"]
     state.models = {}
     state.info = {}
@@ -75,9 +79,13 @@ async def measure(request: Request, call_next):
         return response
     finally:
         version = app.state.info.get(path.split('/')[-1], {}).get('version', 'support-v1')
-        app.state.metrics.record(path, version, getattr(request.state, 'prediction', None),
-                                 getattr(request.state, 'confidence', None),
-                                 (perf_counter()-start)*1000, failed)
+        # Keep disk I/O and the metrics lock off the event loop.
+        elapsed = (perf_counter() - start) * 1000
+        await run_in_threadpool(
+            app.state.metrics.record, path, version,
+            getattr(request.state, 'prediction', None),
+            getattr(request.state, 'confidence', None), elapsed, failed,
+        )
 
 
 @app.get('/')
@@ -117,6 +125,16 @@ def risk(order: Order, request: Request):
 @app.post('/support/ask')
 def ask(query: Question, request: Request):
     from app.support import answer
-    response = answer(query.question)
-    request.state.prediction = 'refused' if response['refused'] else 'answered'
+    # Bound CPU and memory use during local language model generation.
+    with app.state.support_lock:
+        response = answer(query.question)
+    if query.require_confirmation and response['sources']:
+        from app.policy_review import PolicyReview
+        from app.support import REFUSAL
+        review = PolicyReview(json.loads(Path('data/help_center.json').read_text()))
+        decision, _, reason = review.assess(query.question, response['sources'][0])
+        response['guardrails']['policy_review'] = reason
+        if decision == 'review':
+            response.update(answer=REFUSAL, refused=True, sources=[])
+    request.state.prediction = 'refused'  if response['refused'] else 'answered'
     return response
