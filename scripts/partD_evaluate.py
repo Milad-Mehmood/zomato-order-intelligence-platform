@@ -217,18 +217,43 @@ def evaluation(golden, ranks, existing=None):
     return records
 
 
+def rated_pairs(records):
+    """Keep the exact wording so a new model cannot silently inherit old ratings."""
+    if len(records) < 8:
+        raise ValueError("Eight answers are required for human review.")
+    return [{"question": row["question"], "answer": row["answer"]} for row in records[:8]]
+
+
 def human_comparison(records):
     path = Path("reports/partD_human_scores.json")
     if not path.exists():
         return "Human accuracy ratings have not yet been recorded."
-    ratings = json.loads(path.read_text())
-    assert len(ratings) == 8 and all(type(v) is int and 1 <= v <= 5 for v in ratings)
-    scores = [row["judge"]["accuracy"]["score"] for row in records[:8]]
-    diff = [abs(r - s) for r, s in zip(ratings, scores)]
-    table(["Question", "Human", "Judge", "Absolute difference"],
-          zip(range(1, 9), ratings, scores, diff))
-    return (f"Mean absolute difference {mean(diff):.3f}. "
-            f"Share within one point {mean(v <= 1 for v in diff):.1%}.")
+    review = json.loads(path.read_text())
+    if review["pairs"] != rated_pairs(records):
+        raise ValueError("The rated questions or answers changed. Obtain fresh human scores.")
+    ratings = review["scores"]
+    if len(ratings) != 8 or not all(type(v) is int and 1 <= v <= 5 for v in ratings):
+        raise ValueError("Expected eight integer accuracy ratings from 1 to 5.")
+    accuracy = [row["judge"]["accuracy"] for row in records[:8]]
+    raw = [a["model_score"] for a in accuracy]
+    final = [a["score"] for a in accuracy]
+    raw_gap = [abs(h - s) for h, s in zip(ratings, raw)]
+    gap = [abs(h - s) for h, s in zip(ratings, final)]
+    table(["Question", "Human", "Raw Qwen", "Final judge", "Raw absolute difference",
+           "Final absolute difference"], zip(range(1, 9), ratings, raw, final, raw_gap, gap))
+    comparisons = []
+    for label, diffs in [("Final judge", gap), ("Raw Qwen", raw_gap)]:
+        comparisons.append([label, f"{mean(diffs):.3f}", f"{mean(d <= 1 for d in diffs):.1%}",
+                            f"{diffs.count(0)}/{len(diffs)}"])
+    table(["Compared with human", "Mean absolute difference", "Within one point", "Exact matches"],
+          comparisons)
+    discrepancies = [f"Q{i} (human {h}, judge {s})" for i, (h, s) in
+                     enumerate(zip(ratings, final), 1) if abs(h - s) > 1]
+    summary = ("Differences above one point occurred on " + ", ".join(discrepancies) + "."
+               if discrepancies else "All final scores were within one point.")
+    return (summary + " The final judge gives full credit for a verbatim reference answer. "
+            "The human scores show how closely that rule matches one reader's assessment. "
+            "Eight ratings from one reviewer cannot establish reliability on new questions.")
 
 
 def save(records):
@@ -258,7 +283,8 @@ def main():
         if not marker:
             parser.error("Run the full evaluation first.")
         records = json.loads(Path("reports/partD_judgments.json").read_text())
-        Path("reports/partD_human_scores.json").write_text(json.dumps(args.human_scores) + "\n")
+        Path("reports/partD_human_scores.json").write_text(json.dumps(
+            {"scores": args.human_scores, "pairs": rated_pairs(records)}, indent=2) + "\n")
         report.append(previous.strip())
         save(records)
         return

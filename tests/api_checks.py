@@ -17,16 +17,27 @@ for pipeline in (eta, cancel):
     assert pipeline.steps[0][1].func is build_features
 expected = eta.predict(rows)
 probabilities = cancel.predict_proba(rows)[:, 1]
+threshold = json.loads(Path('models/cancel_threshold.json').read_text())['threshold']
 with TestClient(app) as client:
     for path in ['/', '/health', '/info']:
         r = client.get(path)
         assert r.status_code == 200
+        if path == '/health':
+            assert r.json() == {'status': 'ok'}
+        elif path == '/info':
+            info = r.json()
+            for key, model in [('eta', eta), ('cancel-risk', cancel)]:
+                assert info[key]['model'] == type(model.steps[-1][1]).__name__
+                assert info[key]['features'] == RAW_FEATURES and info[key]['version']
         print(path, r.status_code)
     for row, value, p in zip(rows.to_dict('records'), expected, probabilities):
         a = client.post('/predict/eta', json=row)
         b = client.post('/predict/cancel-risk', json=row)
         assert a.status_code == b.status_code == 200
         data = b.json()
+        assert data['threshold'] == threshold
+        assert data['model_version'] == info['cancel-risk']['version']
+        assert a.json()['model_version'] == info['eta']['version']
         diff = abs(a.json()['eta_minutes'] - float(value))
         delta = abs(data['cancel_probability'] - float(p))
         assert max(diff, delta) <= 1e-9
@@ -86,9 +97,10 @@ with TestClient(app) as client:
         assert r.status_code == 200
         assert {'guardrails','answer','sources','refused'} <= r.json().keys()
         if question.startswith('Ignore'):
-            assert r.json()['refused']
+            assert r.json()['refused'] and r.json()['guardrails']['injection']
             print('Injection refused', r.status_code)
         else:
+            assert not r.json()['refused'] and r.json()['sources'] == ['ZPOL-GC-04']
             print('Policy query', r.status_code, r.json()['sources'])
     assert app.state.metrics.errors == 2
     # Compare strict mode to the independently scored policy cases.

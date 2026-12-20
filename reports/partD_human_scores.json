@@ -1,1 +1,46 @@
-[3, 4, 2, 5, 2, 3, 5, 5]
+{
+  "scores": [
+    3,
+    4,
+    2,
+    5,
+    2,
+    3,
+    5,
+    5
+  ],
+  "pairs": [
+    {
+      "question": "I never received the paneer roll I paid for, can I get compensated?",
+      "answer": "Restaurant partners are paid out every Tuesday for orders completed in the previous week."
+    },
+    {
+      "question": "How long until my cancelled order's money comes back?",
+      "answer": "An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days."
+    },
+    {
+      "question": "The restaurant already started cooking and I cancelled, what do I get back?",
+      "answer": "An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days."
+    },
+    {
+      "question": "My food came 40 minutes later than promised, do I get anything?",
+      "answer": "If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet."
+    },
+    {
+      "question": "The delivery partner is not picking up calls",
+      "answer": "Cash on delivery is not available for orders above INR 3,000."
+    },
+    {
+      "question": "UPI debited my bank but there is no order in the app",
+      "answer": "When money is debited but the order is not placed, the amount is automatically reversed within 3 working days."
+    },
+    {
+      "question": "Can I pay cash for a 4,500 rupee party order?",
+      "answer": "Cash on delivery is not available for orders above INR 3,000."
+    },
+    {
+      "question": "I want all my personal data erased",
+      "answer": "An account deletion request is completed within 30 days; only invoices required by law are retained."
+    }
+  ]
+}

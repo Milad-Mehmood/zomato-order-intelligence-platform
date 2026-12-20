@@ -35,6 +35,7 @@ python mlops/pipeline_gates.py
 python tests/api_checks.py
 python tests/guardrail_checks.py
 python tests/support_review.py
+python tests/human_review.py
 python tests/repository_checks.py
 python scripts/partE_monitor.py
 ```
@@ -57,6 +58,7 @@ python scripts/partE_monitor.py
 | api_checks | Five exact matches, invalid requests rejected and injection refused |
 | guardrail_checks | Offline redaction, safety and input checks pass |
 | support_review | Eight outside questions refused with confirmation enabled |
+| human_review | Eight rated pairs match. A changed question or answer invalidates the comparison. |
 | repository_checks | Training counts, hashes, all 91 operating points and saved metrics verified |
 | partE_monitor | 200 calls, P50/P95/P99 in milliseconds and 20 sample records |
 
@@ -105,4 +107,6 @@ AI tools assisted with implementation, testing and draft interpretations. The ge
 
 The reranked search put the expected document in the first three for 14 of 16 questions. The assistant quoted the expected policy for 13. It occasionally quoted an accurate policy for the wrong situation. In particular, an order cancelled after cooking began received the rule for cancellation before acceptance. A support agent should verify the preparation stage before authorising a refund.
 
-The detailed answer records and five judge scores are in `reports/partD_judgments.json`. Review the first eight answers against the corresponding policies. To record independent human accuracy scores, run `python scripts/partD_evaluate.py --human-scores` followed by eight integers from 1 to 5 in question order. This updates the comparison without retraining.
+The author rated questions 1–8 on a 1–5 accuracy scale. The final judge matched five ratings exactly and seven within one point. Its mean absolute difference was 0.500 points, compared with 0.750 for raw Qwen. On question 6 the author gave 3 and the final judge gave 5 for quoting the reversal policy. The author’s reasons were not recorded.
+
+The detailed responses and scores are in `reports/partD_judgments.json`. The file `reports/partD_human_scores.json` preserves the eight scores with the exact questions and answers. A normal evaluation reuses those ratings only if the wording still matches. If the output changes, review the new responses in the judgments file and run `python scripts/partD_evaluate.py --human-scores` with eight fresh scores in order. Then rerun the full evaluation to regenerate all report sections.

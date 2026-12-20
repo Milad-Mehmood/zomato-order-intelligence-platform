@@ -183,6 +183,8 @@ Compared with 0.50, the selected rule changes the false-positive count by
 -269.65 per 1,000 orders.
 These are estimated error costs under the supplied assumptions.
 
+At 0.59, avoiding 171 false alarms saves INR 2,565 across the test cohort. The 16 additional missed cancellations cost INR 1,920, leaving a net saving of INR 645. With the same call cost, the advantage disappears at INR 160.31 per missed cancellation.
+
 ## What drove XGBoost's test scores?
 
 TreeSHAP uses the raw log-odds margin. Mean absolute contributions over all test rows rank
@@ -217,7 +219,3 @@ effect on real behaviour.
 `models/cancel_pipeline.joblib` (33,769 bytes) contains the feature function, fitted
 preprocessor and classifier. The evaluation above uses the reloaded file. Only load trusted
 joblib artefacts. The operating rule is in `models/cancel_threshold.json`.
-
-<!-- Author notes -->
-
-At 0.59 the 171 avoided false alarms save INR 2,565 across this test cohort, while the 16 extra missed cancellations cost INR 1,920. The net saving is INR 645. This trade-off would reverse if each additional miss cost more than about INR 160 at the same call cost.

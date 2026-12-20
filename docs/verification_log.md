@@ -191,3 +191,16 @@ Answer 14 {'score': 5, 'reason': 'Complete quotation of ZPOL-RP-07', 'model_scor
 Answer 15 {'score': 5, 'reason': 'Complete quotation of ZPOL-RP-09', 'model_score': 4}
 Answer 16 {'score': 5, 'reason': 'Complete quotation of ZPOL-PR-02', 'model_score': 4}
 ```
+
+## Human review and regression checks
+
+The author scored the original eight answers. The check compares the stored wording with the evaluation records and recalculates both agreement summaries. The columns below are the judge, mean absolute difference, share within one point and exact matches.
+
+```text
+$ python tests/human_review.py
+| Final judge | 0.500 | 87.5% | 5/8 |
+| Raw Qwen | 0.750 | 87.5% | 3/8 |
+All eight pairs verified. Changed questions and answers rejected.
+```
+
+The API checks also validated the health body, model names, feature lists, versions and saved threshold. They verified the injection decision and the gift-card citation with the index loaded. The cancellation and basket reports were regenerated from the data.

@@ -9,7 +9,7 @@ import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 
 from src.cancel import (
-    RAW_FEATURES, binary_metrics, candidate, compare_candidates, explain_booster,
+    FN_COST, FP_COST, RAW_FEATURES, binary_metrics, candidate, compare_candidates, explain_booster,
     leakage_demo, select_threshold, tree_audit,
 )
 
@@ -88,8 +88,16 @@ def write_report(train, test, cv, sweep, choice, size, r):
     grid = sweep[sweep.threshold.isin([0.05, 0.50, choice["threshold"], choice["higher_threshold"], 0.95])]
     examples = r["local"]
     path = Path("reports/partB_cancel_risk.md")
-    marker = "<!-- Author notes -->"
-    notes = path.read_text().partition(marker)[2] if path.exists() else ""
+    avoided = int(default.FP - selected.FP)
+    missed = int(selected.FN - default.FN)
+    saved = FP_COST * avoided
+    extra = FN_COST * missed
+    tradeoff = (f"At {choice['threshold']:.2f}, avoiding {avoided} false alarms saves INR {saved:,} "
+                f"across the test cohort. The {missed} additional missed cancellations cost INR {extra:,}, "
+                f"leaving a net saving of INR {saved - extra:,}. With the same call cost, the advantage "
+                f"disappears at INR {saved / missed:.2f} per missed cancellation."
+                if avoided > 0 and missed > 0 and saved > extra else
+                f"The net saving across the test cohort is INR {saved - extra:,} relative to 0.50.")
     report = f"""# Cancellation risk at checkout
 
 ## A decision about dispatch
@@ -206,6 +214,8 @@ Compared with 0.50, the selected rule changes the false-positive count by
 {selected.cost_per_1000 - default.cost_per_1000:+.2f} per 1,000 orders.
 These are estimated error costs under the supplied assumptions.
 
+{tradeoff}
+
 ## What drove XGBoost's test scores?
 
 TreeSHAP uses the raw log-odds margin. Mean absolute contributions over all test rows rank
@@ -230,7 +240,7 @@ preprocessor and classifier. The evaluation above uses the reloaded file. Only l
 joblib artefacts. The operating rule is in `models/cancel_threshold.json`.
 
 """
-    path.write_text(report + marker + (notes or "\n"))
+    path.write_text(report.rstrip() + "\n")
     print(report)
 
 

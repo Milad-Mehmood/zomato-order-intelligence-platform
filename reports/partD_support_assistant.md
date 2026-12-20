@@ -208,15 +208,20 @@ The quote check restored 15 responses. Only 13 of 16 answers cite the expected d
 
 ## Human review of questions 1–8
 
-| Question | Human | Judge | Absolute difference |
-| --- | --- | --- | --- |
-| 1 | 3 | 2 | 1 |
-| 2 | 4 | 5 | 1 |
-| 3 | 2 | 2 | 0 |
-| 4 | 5 | 5 | 0 |
-| 5 | 2 | 2 | 0 |
-| 6 | 3 | 5 | 2 |
-| 7 | 5 | 5 | 0 |
-| 8 | 5 | 5 | 0 |
+| Question | Human | Raw Qwen | Final judge | Raw absolute difference | Final absolute difference |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 3 | 3 | 2 | 0 | 1 |
+| 2 | 4 | 4 | 5 | 0 | 1 |
+| 3 | 2 | 3 | 2 | 1 | 0 |
+| 4 | 5 | 5 | 5 | 0 | 0 |
+| 5 | 2 | 3 | 2 | 1 | 0 |
+| 6 | 3 | 4 | 5 | 1 | 2 |
+| 7 | 5 | 4 | 5 | 1 | 0 |
+| 8 | 5 | 3 | 5 | 2 | 0 |
 
-Mean absolute difference 0.500. Share within one point 87.5%.
+| Compared with human | Mean absolute difference | Within one point | Exact matches |
+| --- | --- | --- | --- |
+| Final judge | 0.500 | 87.5% | 5/8 |
+| Raw Qwen | 0.750 | 87.5% | 3/8 |
+
+Differences above one point occurred on Q6 (human 3, judge 5). The final judge gives full credit for a verbatim reference answer. The human scores show how closely that rule matches one reader's assessment. Eight ratings from one reviewer cannot establish reliability on new questions.

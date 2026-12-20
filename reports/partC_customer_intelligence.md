@@ -63,7 +63,7 @@ The first two rules use order value alone. The IQR fences extend 1.5 IQR beyond 
 | 0.01 | 120 | 117 | 0.9750 | 0.9750 | 0.9750 |
 | 0.02 | 240 | 120 | 0.5000 | 1.0000 | 0.6667 |
 
-For this synthetic feed, the absolute z-score rule would send the fewest baskets for review while catching every injected case. Part A's training value skewness of 10.5778 signals a strong right tail. Such skew can generate false alarms, and frequent extremes can inflate the mean and standard deviation enough to mask unusual orders. Neither problem caused an error here because the injected baskets sit well beyond ordinary purchases. Before using the rule on real orders, check flagged cases manually and track missed cases as the basket mix changes.
+For this synthetic feed, I would use the absolute z-score rule. It caught 120 injected baskets in 120 alerts. The 1% isolation forest caught 117 in 120 alerts. Part A's training value skewness of 10.5778 signals a strong right tail. Such skew can generate false alarms, and frequent extremes can inflate the mean and standard deviation enough to mask unusual orders. Neither problem caused an error here because the injected baskets sit well beyond ordinary purchases. Before using the rule on real orders, check flagged cases manually and track missed cases as the basket mix changes.
 
 ## Restaurant recommendations
 

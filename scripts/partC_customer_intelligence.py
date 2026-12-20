@@ -87,6 +87,9 @@ def anomalies():
     injected = pd.read_csv("data/anomaly_truth.csv")
     truth = orders.order_id.isin(injected.order_id).to_numpy()
 
+    z_count, z_hits, *_ = quality(truth, flags["Absolute z-score > 3"])
+    forest_count, forest_hits, *_ = quality(truth, sensitivity[0.01])
+
     def metrics(label, tests):
         rows = []
         for method, predicted in tests.items():
@@ -106,7 +109,7 @@ The first two rules use order value alone. The IQR fences extend 1.5 IQR beyond 
 
 {metrics("Contamination", sensitivity)}
 
-For this synthetic feed, the absolute z-score rule would send the fewest baskets for review while catching every injected case. Part A's training value skewness of {train.order_value_inr.skew():.4f} signals a strong right tail. Such skew can generate false alarms, and frequent extremes can inflate the mean and standard deviation enough to mask unusual orders. Neither problem caused an error here because the injected baskets sit well beyond ordinary purchases. Before using the rule on real orders, check flagged cases manually and track missed cases as the basket mix changes."""
+For this synthetic feed, I would use the absolute z-score rule. It caught {z_hits} injected baskets in {z_count} alerts. The 1% isolation forest caught {forest_hits} in {forest_count} alerts. Part A's training value skewness of {train.order_value_inr.skew():.4f} signals a strong right tail. Such skew can generate false alarms, and frequent extremes can inflate the mean and standard deviation enough to mask unusual orders. Neither problem caused an error here because the injected baskets sit well beyond ordinary purchases. Before using the rule on real orders, check flagged cases manually and track missed cases as the basket mix changes."""
 
 
 def ratings():
