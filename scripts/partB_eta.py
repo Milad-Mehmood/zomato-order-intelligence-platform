@@ -106,7 +106,8 @@ def compete(train, counts):
         within_ten.append(float(np.mean(np.abs(yv - validation_pred) <= 10)))
         note = "Fixed 80/20 validation"
         if index == len(options):
-            np.testing.assert_allclose(fitted.predict(xv), probe.predict(xv), atol=1e-6)
+            np.testing.assert_allclose(validation_pred, probe.predict(xv), rtol=0, atol=1e-6)
+            np.testing.assert_allclose(val_error, rmse(yv, probe.predict(xv)), rtol=0, atol=1e-6)
             note = f"Validation early stopping cap 1000 patience 20 best_iteration {best_iter}. Fixed count for CV."
         if isinstance(model, RandomForestRegressor):
             oob, validation_r2 = fitted.oob_score_, fitted.score(xv, yv)
@@ -215,6 +216,7 @@ def write_report(runs, final, baseline, trees, checks, errors, city, distance):
     spread = distance.loc[distance.Group != "distance missing", "Residual SD"]
     trend = "increased" if spread.is_monotonic_increasing else "did not increase consistently"
     weakest = distance.loc[distance.RMSE.idxmax()]
+    probe_run = runs.loc[runs.notes.str.startswith("Validation early stopping")].squeeze(axis=0)
     report = f"""# Delivery time at checkout
 
 Estimate the continuous target `delivery_time_min` for each order. RMSE is in minutes and gives larger errors more weight. The goal is to lower test RMSE by at least 30% against predicting the training mean on every order.
@@ -271,6 +273,8 @@ The forest's out-of-bag R² was {oob:.5f} and its validation R² was {val_r2:.5f
 {table(importance)}
 
 XGBoost used 20 randomly sampled configurations (seed 42). A separate development fit with a cap of 1,000 rounds and patience 20 selected zero-based iteration {best_iter}. Its {best_iter+1} trees were then evaluated as a fixed configuration. No cross-validated fit used early stopping.
+
+Run {probe_run.run_id} records both steps of this search. The validation RMSE was {probe_run.val_rmse:.6f} minutes. The script checks that the early-stopped model and the fixed-length refit agree on validation predictions and RMSE within 0.000001 minutes. The fold mean of {probe_run.cv_rmse_mean:.6f} minutes and standard deviation of {probe_run.cv_rmse_std:.6f} minutes are for the fixed tree count. The development split overlaps the folds, so this score is a tuning result and can be optimistic.
 
 ## Held-out performance
 

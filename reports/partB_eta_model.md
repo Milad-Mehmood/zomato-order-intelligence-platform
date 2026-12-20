@@ -99,6 +99,8 @@ The forest's out-of-bag R² was 0.83562 and its validation R² was 0.83436, a si
 
 XGBoost used 20 randomly sampled configurations (seed 42). A separate development fit with a cap of 1,000 rounds and patience 20 selected zero-based iteration 187. Its 188 trees were then evaluated as a fixed configuration. No cross-validated fit used early stopping.
 
+Run ETA063 records both steps of this search. The validation RMSE was 5.519286 minutes. The script checks that the early-stopped model and the fixed-length refit agree on validation predictions and RMSE within 0.000001 minutes. The fold mean of 5.532709 minutes and standard deviation of 0.175424 minutes are for the fixed tree count. The development split overlaps the folds, so this score is a tuning result and can be optimistic.
+
 ## Held-out performance
 
 The training-mean baseline achieved 14.74962 minutes RMSE. The 30% improvement target requires RMSE at or below 10.32474 minutes. The FINAL run, Lasso with parameters `{"alpha": 0.01, "max_iter": 20000, "tol": 1e-06}`, scored **5.58199 minutes RMSE**, a 62.16% reduction. The target was met. Test R² was 0.85676. A checkout estimate was off by 4.15 minutes on average in absolute terms.
