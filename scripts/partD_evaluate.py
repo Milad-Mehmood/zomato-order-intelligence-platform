@@ -200,9 +200,11 @@ def evaluation(golden, ranks, existing=None):
     for record, question in zip(records, golden):
         group = matched if record["sources"] == [question["expected_doc_id"]] else mismatched
         group.append(record["judge"]["accuracy"]["model_score"])
+    high = (f"Qwen gave at least four points to {sum(x >= 4 for x in mismatched)} "
+            f"of {len(mismatched)} wrong sources. " if mismatched else
+            "All selected sources matched, so this run cannot measure how Qwen scores a wrong source. ")
     report.append(f"Raw Qwen accuracy fell below four for {sum(x < 4 for x in matched)} of "
-                  f"{len(matched)} answers citing the expected source. It reached four or five for "
-                  f"{sum(x >= 4 for x in mismatched)} of {len(mismatched)} answers citing another source. "
+                  f"{len(matched)} answers citing the expected source. {high}"
                   "These checks measure agreement with a document identifier. An exact quotation "
                   "can still leave a customer unsure what to do. The final accuracy score uses the "
                   "reference directly and therefore cannot independently validate retrieval. "
@@ -210,10 +212,19 @@ def evaluation(golden, ranks, existing=None):
     table(["ID", "Hit @3", "Threshold", "Source", "Answer", "Accuracy"], components)
     restored = sum(r["guardrails"].get("grounding") == "restored original quote" for r in records)
     exact = sum(r["sources"] == [d["expected_doc_id"]] for r, d in zip(records, golden))
-    report.append(f"The quote check restored {restored} responses. Only {exact} of {len(records)} answers "
-                  "cite the expected document. Compare Q3 with its hit at three. The correct document "
-                  "was available, but the top result described cancellation before acceptance instead "
-                  "of cancellation after cooking began.")
+    original = json.loads(Path("reports/baseline/partD_judgments.json").read_text())
+    assert [r["question"] for r in original] == [r["question"] for r in records]
+    prior = sum(r["sources"] == [g["expected_doc_id"]] for r, g in zip(original, golden))
+    changes = [[i, ", ".join(old["sources"]), ", ".join(new["sources"]), new["answer"]]
+               for i, (old, new) in enumerate(zip(original, records), 1) if old["answer"] != new["answer"]]
+    report.append(f"The quote check restored {restored} responses. The original system cited the "
+                  f"expected document for {prior}/{len(records)} questions. The revised system did so "
+                  f"for {exact}/{len(records)}. Hit @3 above describes the original cross-encoder "
+                  "ranking. After retrieval, a unique IDF-weighted match with two distinct shared concepts "
+                  "or an explicit document code can promote a policy within the ten candidates. "
+                  "The existing vocabulary was informed by earlier failures. See reports/partD_challenge.md "
+                  "for a separate check with fresh wording and unsupported questions.")
+    table(["Changed ID", "Original source", "Current source", "Current answer"], changes)
     return records
 
 
@@ -224,39 +235,76 @@ def rated_pairs(records):
     return [{"question": row["question"], "answer": row["answer"]} for row in records[:8]]
 
 
+SCORES = Path("reports/partD_human_scores.json")
+
+
+def aligned_scores(records, prior):
+    """Invalidate each changed pair without discarding unrelated human work."""
+    pairs = rated_pairs(records)
+    if prior is None:
+        return [None] * len(pairs)
+    ratings = prior["scores"]
+    if len(prior["pairs"]) != 8 or len(ratings) != 8 or not all(
+            v is None or (type(v) is int and 1 <= v <= 5) for v in ratings):
+        raise ValueError("Expected eight pairs and scores from 1 to 5 or null.")
+    return [value if old == current else None for value, old, current in
+            zip(ratings, prior["pairs"], pairs)]
+
+
+def refresh_scores(records, changes=()):
+    prior = json.loads(SCORES.read_text()) if SCORES.exists() else None
+    ratings = aligned_scores(records, prior)
+    seen = set()
+    for number, value in changes:
+        if number in seen or not 1 <= number <= 8 or not 1 <= value <= 5:
+            raise ValueError("Use each question 1–8 once with an accuracy score of 1–5.")
+        ratings[number - 1] = value
+        seen.add(number)
+    revised = {"scores": ratings, "pairs": rated_pairs(records)}
+    if revised != prior:
+        SCORES.write_text(json.dumps(revised, indent=2) + "\n")
+
+
 def human_comparison(records):
-    path = Path("reports/partD_human_scores.json")
-    if not path.exists():
-        return "Human accuracy ratings have not yet been recorded."
-    review = json.loads(path.read_text())
+    review = json.loads(SCORES.read_text())
     if review["pairs"] != rated_pairs(records):
         raise ValueError("The rated questions or answers changed. Obtain fresh human scores.")
-    ratings = review["scores"]
-    if len(ratings) != 8 or not all(type(v) is int and 1 <= v <= 5 for v in ratings):
-        raise ValueError("Expected eight integer accuracy ratings from 1 to 5.")
-    accuracy = [row["judge"]["accuracy"] for row in records[:8]]
-    raw = [a["model_score"] for a in accuracy]
-    final = [a["score"] for a in accuracy]
-    raw_gap = [abs(h - s) for h, s in zip(ratings, raw)]
-    gap = [abs(h - s) for h, s in zip(ratings, final)]
+    ratings = aligned_scores(records, review)
+    pending = [f"Q{i}" for i, h in enumerate(ratings, 1) if h is None]
+    count = 8 - len(pending)
+    if pending:
+        report.append(f"Partial comparison of {count}/8 answers. Awaiting human ratings for "
+                      + ", ".join(pending) + ". Unrated answers are excluded from both summaries.")
+    rows, raw_gap, gap, discrepancies = [], [], [], []
+    for i, (h, row) in enumerate(zip(ratings, records), 1):
+        accuracy = row["judge"]["accuracy"]
+        raw, final = accuracy["model_score"], accuracy["score"]
+        if h is None:
+            rows.append([i, "Pending", raw, final, "—", "—"])
+            continue
+        raw_gap.append(abs(h - raw))
+        gap.append(abs(h - final))
+        rows.append([i, h, raw, final, raw_gap[-1], gap[-1]])
+        if gap[-1] > 1:
+            discrepancies.append(f"Q{i} (human {h}, judge {final})")
     table(["Question", "Human", "Raw Qwen", "Final judge", "Raw absolute difference",
-           "Final absolute difference"], zip(range(1, 9), ratings, raw, final, raw_gap, gap))
+           "Final absolute difference"], rows)
+    if not count:
+        return "No human ratings are available for these responses."
     comparisons = []
     for label, diffs in [("Final judge", gap), ("Raw Qwen", raw_gap)]:
         comparisons.append([label, f"{mean(diffs):.3f}", f"{mean(d <= 1 for d in diffs):.1%}",
                             f"{diffs.count(0)}/{len(diffs)}"])
     table(["Compared with human", "Mean absolute difference", "Within one point", "Exact matches"],
           comparisons)
-    discrepancies = [f"Q{i} (human {h}, judge {s})" for i, (h, s) in
-                     enumerate(zip(ratings, final), 1) if abs(h - s) > 1]
     summary = ("Differences above one point occurred on " + ", ".join(discrepancies) + "."
-               if discrepancies else "All final scores were within one point.")
+               if discrepancies else "All rated answers were within one point of the final judge.")
     return (summary + " The final judge gives full credit for a verbatim reference answer. "
-            "The human scores show how closely that rule matches one reader's assessment. "
-            "Eight ratings from one reviewer cannot establish reliability on new questions.")
+            "Ratings from one reviewer cannot establish reliability on new questions.")
 
 
-def save(records):
+def save(records, changes=()):
+    refresh_scores(records, changes)
     report.append("## Human review of questions 1–8")
     summary = human_comparison(records)
     report.append(summary)
@@ -266,9 +314,12 @@ def save(records):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--human-scores", type=int, nargs=8, choices=range(1, 6), metavar="N",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--rate", nargs=2, action="append", type=int, metavar=("QUESTION", "SCORE"),
+                      help="Update one human rating. Repeat for additional questions.")
+    mode.add_argument("--human-scores", type=int, nargs=8, choices=range(1, 6), metavar="N",
                         help="Record the author's eight accuracy scores for Q1 to Q8 without rerunning models.")
-    parser.add_argument("--judge-only", action="store_true", help="Rescore the saved assistant outputs.")
+    mode.add_argument("--judge-only", action="store_true", help="Rescore the saved assistant outputs.")
     args = parser.parse_args()
     if args.judge_only:
         previous = Path("reports/partD_support_assistant.md").read_text().split("## Answer quality")[0]
@@ -277,16 +328,18 @@ def main():
         questions, ranks, *_ = evaluate_retrieval()
         save(evaluation(questions, ranks, existing=records))
         return
-    if args.human_scores:
+    if args.human_scores or args.rate:
         full = Path("reports/partD_support_assistant.md").read_text()
         previous, marker, _ = full.partition("## Human review of questions 1–8")
         if not marker:
             parser.error("Run the full evaluation first.")
         records = json.loads(Path("reports/partD_judgments.json").read_text())
-        Path("reports/partD_human_scores.json").write_text(json.dumps(
-            {"scores": args.human_scores, "pairs": rated_pairs(records)}, indent=2) + "\n")
+        changes = args.rate or list(enumerate(args.human_scores, 1))
         report.append(previous.strip())
-        save(records)
+        try:
+            save(records, changes)
+        except ValueError as exc:
+            parser.error(str(exc))
         return
     report.append("# Support assistant")
     triage()

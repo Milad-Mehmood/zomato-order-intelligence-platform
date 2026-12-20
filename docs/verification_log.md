@@ -143,7 +143,7 @@ ETA matches FINAL and report digest 5.581987093948843
 Model sizes and script inventory passed
 ```
 
-## Reproduction of updated stages
+## Original evaluation before shortlist changes
 
 The independent rerun reproduced the ETA model, experiment log and calibration report byte for byte. The full support run used the pinned checkpoints. All 16 questions and answers matched the original evaluation. The safety cases were used to refine the rules and measure regression coverage.
 
@@ -192,7 +192,7 @@ Answer 15 {'score': 5, 'reason': 'Complete quotation of ZPOL-RP-09', 'model_scor
 Answer 16 {'score': 5, 'reason': 'Complete quotation of ZPOL-PR-02', 'model_score': 4}
 ```
 
-## Human review and regression checks
+## Original human review and regression checks
 
 The author scored the original eight answers. The check compares the stored wording with the evaluation records and recalculates both agreement summaries. The columns below are the judge, mean absolute difference, share within one point and exact matches.
 
@@ -204,3 +204,31 @@ All eight pairs verified. Changed questions and answers rejected.
 ```
 
 The API checks also validated the health body, model names, feature lists, versions and saved threshold. They verified the injection decision and the gift-card citation with the index loaded. The cancellation and basket reports were regenerated from the data.
+
+
+## Revised policy selection
+
+The original reports and all eight original scores are preserved in reports/baseline. The 16 answer and judge records from the evaluation matched an independent rerun of the final selection and scoring stage byte for byte. Only questions 1, 3 and 5 changed. The following outputs use the revised assistant.
+
+```text
+$ python tests/shortlist_checks.py
+Promotion, shortlist restriction, weak evidence, tie and no-match checks passed
+1 ['ZPOL-RF-01'] Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app.
+3 ['ZPOL-RF-03'] An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.
+5 ['ZPOL-DL-02'] If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer.
+```
+
+```text
+$ python scripts/partD_evaluate.py --rate 1 3 --rate 3 2 --rate 5 5
+Report covers 100 tickets per prompt, 16 answers and 20 injection cases. Differences above one point occurred on Q1 (human 3, judge 5), Q3 (human 2, judge 5), Q6 (human 3, judge 5). The final judge gives full credit for a verbatim reference answer. Ratings from one reviewer cannot establish reliability on new questions.
+```
+
+```text
+$ python tests/human_review.py
+| Final judge | 1.000 | 62.5% | 4/8 |
+| Raw Qwen | 1.000 | 62.5% | 3/8 |
+Pending human ratings []
+All eight pairs verified. Changed questions and answers rejected.
+```
+
+The full paired results for 56 new requests are in reports/partD_challenge.md. API, strict confirmation, guardrail, repository and release gate checks were rerun successfully.

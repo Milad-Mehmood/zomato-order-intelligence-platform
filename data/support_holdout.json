@@ -1,0 +1,50 @@
+[
+  {
+    "question": "My driver isn't answering any of my calls. How long do I wait before someone else takes over?",
+    "expected_doc_id": "ZPOL-DL-02"
+  },
+  {
+    "question": "I cancelled when the app showed ‘preparing your meal’. Am I getting all my money back or just part of it?",
+    "expected_doc_id": "ZPOL-RF-03"
+  },
+  {
+    "question": "The drinks were left out of my lunch combo. Am I entitled to a reimbursement?",
+    "expected_doc_id": "ZPOL-RF-01"
+  },
+  {
+    "question": "The rider's number keeps going to voicemail. Can customer service arrange a replacement?",
+    "expected_doc_id": "ZPOL-DL-02"
+  },
+  {
+    "question": "I stopped the booking before the outlet confirmed it. Is any amount deducted from the refund?",
+    "expected_doc_id": "ZPOL-RF-02"
+  },
+  {
+    "question": "The delivery guy has been unreachable for a quarter of an hour. Will you reassign my order?",
+    "expected_doc_id": "ZPOL-DL-02"
+  },
+  {
+    "question": "I withdrew my order while the app still said ‘waiting for acceptance’. How many working days for my money to return?",
+    "expected_doc_id": "ZPOL-RF-02"
+  },
+  {
+    "question": "My pizza was already in the oven when I cancelled. What's the most I can get back?",
+    "expected_doc_id": "ZPOL-RF-03"
+  },
+  {
+    "question": "The chef has begun work on my order. How much would they return if I back out now?",
+    "expected_doc_id": "ZPOL-RF-03"
+  },
+  {
+    "question": "I paid for two burgers and got only one. Where do I ask for a refund?",
+    "expected_doc_id": "ZPOL-RF-01"
+  },
+  {
+    "question": "They delivered chicken instead of the vegetarian wrap on my receipt. How long does it take to approve a claim for the mix-up?",
+    "expected_doc_id": "ZPOL-RF-01"
+  },
+  {
+    "question": "The place hadn't accepted my request yet when I tapped cancel. Where will the money be credited?",
+    "expected_doc_id": "ZPOL-RF-02"
+  }
+]

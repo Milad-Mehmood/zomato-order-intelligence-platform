@@ -29,12 +29,14 @@ python scripts/partC_customer_intelligence.py
 python scripts/partD_build_index.py
 python scripts/partD_evaluate.py
 python scripts/partD_review.py
+python scripts/partD_challenge.py
 python mlops/drift.py
 python scripts/partE_responsible.py
 python mlops/pipeline_gates.py
 python tests/api_checks.py
 python tests/guardrail_checks.py
 python tests/support_review.py
+python tests/shortlist_checks.py
 python tests/human_review.py
 python tests/repository_checks.py
 python scripts/partE_monitor.py
@@ -51,14 +53,16 @@ python scripts/partE_monitor.py
 | partC_customer_intelligence | Three segments, recommendation RMSE 1.00545 |
 | partD_build_index | 18 unit vectors of dimension 384, refund-only query |
 | partD_evaluate | 54% zero-shot and 88% few-shot accuracy, 16 policy queries and eight out-of-scope checks |
-| partD_review | 9 of 16 policy replies referred for review, including all three incorrect sources |
+| partD_review | Diagnostic on archived responses identifies the original three incorrect sources |
+| partD_challenge | Paired results for 36 development paraphrases, eight unsupported requests and 12 holdout cases |
 | drift | Distance PSI 0.003085 before the simulated shift, 4.894525 after |
 | partE_responsible | City selection ratio 0.80346 |
 | pipeline_gates | Data quality, model and output pass |
 | api_checks | Five exact matches, invalid requests rejected and injection refused |
 | guardrail_checks | Offline redaction, safety and input checks pass |
 | support_review | Eight outside questions refused with confirmation enabled |
-| human_review | Eight rated pairs match. A changed question or answer invalidates the comparison. |
+| shortlist_checks | Selection rules pass and the three original mistakes return the expected policy via FastAPI |
+| human_review | Eight question and answer pairs verified. Changed wording invalidates only the affected rating. |
 | repository_checks | Training counts, hashes, all 91 operating points and saved metrics verified |
 | partE_monitor | 200 calls, P50/P95/P99 in milliseconds and 20 sample records |
 
@@ -76,7 +80,7 @@ POST /support/ask accepts `{"question":"What does ZPOL-GC-04 say?"}`. Policy ret
 
 The field `cancel_probability` is the output of a class-weighted classifier. The calibration audit shows it overstates observed cancellation rates. Use the flag to prioritise review and avoid presenting the score as a percentage risk.
 
-For a stricter policy check send `{"question":"What does ZPOL-GC-04 say?","require_confirmation":true}`. With this option a conflicting or weak lexical match returns the standard refusal and records the reason in `guardrails.policy_review`. No ticket is automatically opened. The standard endpoint keeps the original evaluation protocol so the rated answers remain comparable. On the same examples used to develop the check, it withheld the three wrong sources and six good ones. It also refused all eight outside questions. Test on independent examples before adoption.
+For a stricter policy check send `{"question":"What does ZPOL-GC-04 say?","require_confirmation":true}`. With this option a conflicting or weak lexical match returns the standard refusal and records the reason in `guardrails.policy_review`. No ticket is automatically opened. Strict mode checks the original neural choice, so a promotion cannot confirm itself. On the same examples used to develop the check, it withheld the three wrong sources and six good ones. It also refused all eight outside questions. Test on independent examples before adoption.
 
 ## Repository guide
 
@@ -105,8 +109,21 @@ AI tools assisted with implementation, testing and draft interpretations. The ge
 
 ## Policy assistant audit
 
-The reranked search put the expected document in the first three for 14 of 16 questions. The assistant quoted the expected policy for 13. It occasionally quoted an accurate policy for the wrong situation. In particular, an order cancelled after cooking began received the rule for cancellation before acceptance. A support agent should verify the preparation stage before authorising a refund.
+The original cross-encoder put the correct policy in the first three for 14 of 16 questions. It chose the right first result for 13. The original reports, responses and human ratings are preserved in `reports/baseline/` from commit `ffa3f68`.
 
-The author rated questions 1–8 on a 1–5 accuracy scale. The final judge matched five ratings exactly and seven within one point. Its mean absolute difference was 0.500 points, compared with 0.750 for raw Qwen. On question 6 the author gave 3 and the final judge gave 5 for quoting the reversal policy. The author’s reasons were not recorded.
+The default assistant still starts with the best of the four required retrievers. It now compares the ten candidates with the existing vocabulary used for policy review. The vocabulary groups related expressions and was informed by earlier errors. An alternative must win the lexical comparison outright and share two distinct concepts with the request or match an explicit policy code. A tie, weak evidence or a candidate outside the shortlist leaves the first result unchanged. The dense refusal cutoff applies before selection. The serving code reads neither evaluation labels nor human scores.
 
-The detailed responses and scores are in `reports/partD_judgments.json`. The file `reports/partD_human_scores.json` preserves the eight scores with the exact questions and answers. A normal evaluation reuses those ratings only if the wording still matches. If the output changes, review the new responses in the judgments file and run `python scripts/partD_evaluate.py --human-scores` with eight fresh scores in order. Then rerun the full evaluation to regenerate all report sections.
+The new results are in `reports/partD_support_assistant.md`. The separate test in `reports/partD_challenge.md` compares both approaches on new wording. The first set exposed a regression from counting a word and its concept twice. The second set was held back until the rule was fixed. Both sets are synthetic.
+
+| Correct outcomes | Original | Revised |
+| --- | --- | --- |
+| Original policy questions | 13/16 | 16/16 |
+| Development paraphrases | 33/36 | 33/36 |
+| Separate holdout paraphrases | 10/12 | 11/12 |
+| New unsupported requests refused | 4/8 | 4/8 |
+
+The holdout gain came from recognising drinks left out of a combo. The system still misread a partial delivery of two burgers as a cancellation. One extra correct response is weak evidence of wider improvement. The default assistant also answered four unsupported requests. Keep human oversight for decisions about refunds.
+
+The final judge matched four of eight human scores exactly and five within one point. Its mean absolute difference rose from 0.500 to 1.000. Verbatim policy matching earns maximum automated credit even when the human rating is lower.
+
+The original ratings remain attached to the original responses. The current ratings in `reports/partD_human_scores.json` reuse the five unchanged pairs and include fresh ratings for Q1, Q3 and Q5. The comparison is reproducible from the saved scores. A new run clears a score if the corresponding question or answer changes. After reviewing any new output, use `python scripts/partD_evaluate.py --rate QUESTION SCORE` for each changed pair. Both values are integers, with questions numbered 1–8 and scores ranging from 1 to 5.

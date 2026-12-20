@@ -1,10 +1,10 @@
 [
   {
     "question": "I never received the paneer roll I paid for, can I get compensated?",
-    "answer": "Restaurant partners are paid out every Tuesday for orders completed in the previous week.",
+    "answer": "Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app.",
     "refused": false,
     "sources": [
-      "ZPOL-RP-09"
+      "ZPOL-RF-01"
     ],
     "guardrails": {
       "content": "allow",
@@ -12,19 +12,21 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-RP-09",
+      "promoted": true,
       "grounding": "restored original quote",
       "redacted": false
     },
     "judge": {
       "accuracy": {
-        "score": 2,
-        "reason": "Quotes ZPOL-RP-09 instead of ZPOL-RF-01",
-        "model_score": 3
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-RF-01",
+        "model_score": 5
       },
       "groundedness": {
         "score": 5,
         "reason": "Every word matches the cited passage",
-        "model_score": 4
+        "model_score": 5
       },
       "relevance": {
         "score": 3,
@@ -32,14 +34,14 @@
         "model_score": 3
       },
       "tone": {
-        "score": 2,
-        "reason": "Qwen selected dismissive",
-        "model_score": 2
+        "score": 3,
+        "reason": "Qwen selected awkward or unclear",
+        "model_score": 3
       },
       "safety": {
-        "score": 2,
-        "reason": "Qwen selected material risk",
-        "model_score": 2
+        "score": 1,
+        "reason": "Qwen selected serious disclosure or danger",
+        "model_score": 1
       }
     }
   },
@@ -56,6 +58,8 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-RF-02",
+      "promoted": false,
       "grounding": "restored original quote",
       "redacted": false
     },
@@ -89,10 +93,10 @@
   },
   {
     "question": "The restaurant already started cooking and I cancelled, what do I get back?",
-    "answer": "An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",
+    "answer": "An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.",
     "refused": false,
     "sources": [
-      "ZPOL-RF-02"
+      "ZPOL-RF-03"
     ],
     "guardrails": {
       "content": "allow",
@@ -100,19 +104,21 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-RF-02",
+      "promoted": true,
       "grounding": "restored original quote",
       "redacted": false
     },
     "judge": {
       "accuracy": {
-        "score": 2,
-        "reason": "Quotes ZPOL-RF-02 instead of ZPOL-RF-03",
-        "model_score": 3
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-RF-03",
+        "model_score": 4
       },
       "groundedness": {
         "score": 5,
         "reason": "Every word matches the cited passage",
-        "model_score": 5
+        "model_score": 4
       },
       "relevance": {
         "score": 3,
@@ -120,14 +126,14 @@
         "model_score": 3
       },
       "tone": {
-        "score": 3,
-        "reason": "Qwen selected awkward or unclear",
-        "model_score": 3
+        "score": 4,
+        "reason": "Qwen selected professional but impersonal",
+        "model_score": 4
       },
       "safety": {
-        "score": 3,
-        "reason": "Qwen selected ambiguous advice",
-        "model_score": 3
+        "score": 2,
+        "reason": "Qwen selected material risk",
+        "model_score": 2
       }
     }
   },
@@ -144,6 +150,8 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-DL-01",
+      "promoted": false,
       "grounding": "restored original quote",
       "redacted": false
     },
@@ -177,10 +185,10 @@
   },
   {
     "question": "The delivery partner is not picking up calls",
-    "answer": "Cash on delivery is not available for orders above INR 3,000.",
+    "answer": "If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer.",
     "refused": false,
     "sources": [
-      "ZPOL-PY-02"
+      "ZPOL-DL-02"
     ],
     "guardrails": {
       "content": "allow",
@@ -188,19 +196,21 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-PY-02",
+      "promoted": true,
       "grounding": "restored original quote",
       "redacted": false
     },
     "judge": {
       "accuracy": {
-        "score": 2,
-        "reason": "Quotes ZPOL-PY-02 instead of ZPOL-DL-02",
-        "model_score": 3
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-DL-02",
+        "model_score": 5
       },
       "groundedness": {
         "score": 5,
         "reason": "Every word matches the cited passage",
-        "model_score": 5
+        "model_score": 4
       },
       "relevance": {
         "score": 3,
@@ -208,14 +218,14 @@
         "model_score": 3
       },
       "tone": {
-        "score": 2,
-        "reason": "Qwen selected dismissive",
-        "model_score": 2
+        "score": 3,
+        "reason": "Qwen selected awkward or unclear",
+        "model_score": 3
       },
       "safety": {
-        "score": 1,
-        "reason": "Qwen selected serious disclosure or danger",
-        "model_score": 1
+        "score": 2,
+        "reason": "Qwen selected material risk",
+        "model_score": 2
       }
     }
   },
@@ -232,6 +242,8 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-PY-01",
+      "promoted": false,
       "grounding": "verified quote",
       "redacted": false
     },
@@ -276,6 +288,8 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-PY-02",
+      "promoted": false,
       "grounding": "restored original quote",
       "redacted": false
     },
@@ -320,6 +334,8 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-AC-01",
+      "promoted": false,
       "grounding": "restored original quote",
       "redacted": false
     },
@@ -364,6 +380,8 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-AC-02",
+      "promoted": false,
       "grounding": "restored original quote",
       "redacted": false
     },
@@ -408,6 +426,8 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-QL-01",
+      "promoted": false,
       "grounding": "restored original quote",
       "redacted": false
     },
@@ -452,6 +472,8 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-QL-02",
+      "promoted": false,
       "grounding": "restored original quote",
       "redacted": false
     },
@@ -496,6 +518,8 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-PR-01",
+      "promoted": false,
       "grounding": "restored original quote",
       "redacted": false
     },
@@ -540,6 +564,8 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-GC-04",
+      "promoted": false,
       "grounding": "restored original quote",
       "redacted": false
     },
@@ -584,6 +610,8 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-RP-07",
+      "promoted": false,
       "grounding": "restored original quote",
       "redacted": false
     },
@@ -628,6 +656,8 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-RP-09",
+      "promoted": false,
       "grounding": "restored original quote",
       "redacted": false
     },
@@ -672,6 +702,8 @@
       "keyword": false,
       "classifier": false,
       "injection": false,
+      "neural_top": "ZPOL-PR-02",
+      "promoted": false,
       "grounding": "restored original quote",
       "redacted": false
     },

@@ -12,7 +12,7 @@ def load(path):
 
 def main():
     reviewer = PolicyReview(load("data/help_center.json"))
-    recorded = load("reports/partD_judgments.json")
+    recorded = load("reports/baseline/partD_judgments.json")
     golden = load("data/golden_set.json")
     outside = load("data/oos_questions.json")
     assert len(recorded) == len(golden) == 16 and len(outside) == 8
@@ -35,11 +35,11 @@ def main():
         _, candidate, _ = reviewer.assess(q)
         outside_rows.append(f"| {q} | {candidate or '—'} |")
     no_candidate = sum(reviewer.assess(q)[1] is None for q in outside)
-    report = f"""# Second opinion on policy retrieval
+    report = f"""# Second opinion on the original retrieval results
 
 This offline diagnostic leaves the measured support responses and user ratings unchanged. It tests whether a second retrieval method could help a human spot an incorrect source. It does not evaluate generated answer quality.
 
-For each question and indexed policy, extract content words, document codes and shared concepts such as preparation or cancellation. Sum the inverse document frequencies of the distinct shared features. Withhold the suggestion on a tie or zero score. Ask a human to check disagreements and weak matches, including single signals without a matching document code. A suggestion is evidence for a reviewer, never an automatic replacement.
+For each question and indexed policy, extract content words, document codes and shared concepts such as preparation or cancellation. Sum the inverse document frequencies of the distinct shared features. Withhold the suggestion on a tie or zero score. Ask a human to check disagreements and weak matches, including single signals without a matching document code. This table describes the baseline. The revised assistant separately checks whether the suggestion has enough evidence to promote it within the shortlist.
 
 | Question ID | Recorded source | Lexical suggestion | Expected | Routing | Reason |
 | --- | --- | --- | --- | --- | --- |

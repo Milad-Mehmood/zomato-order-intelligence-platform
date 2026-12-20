@@ -4,7 +4,7 @@
     4,
     2,
     5,
-    2,
+    5,
     3,
     5,
     5
@@ -12,7 +12,7 @@
   "pairs": [
     {
       "question": "I never received the paneer roll I paid for, can I get compensated?",
-      "answer": "Restaurant partners are paid out every Tuesday for orders completed in the previous week."
+      "answer": "Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app."
     },
     {
       "question": "How long until my cancelled order's money comes back?",
@@ -20,7 +20,7 @@
     },
     {
       "question": "The restaurant already started cooking and I cancelled, what do I get back?",
-      "answer": "An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days."
+      "answer": "An order cancelled after preparation has started receives a refund of at most 50 percent of the food value."
     },
     {
       "question": "My food came 40 minutes later than promised, do I get anything?",
@@ -28,7 +28,7 @@
     },
     {
       "question": "The delivery partner is not picking up calls",
-      "answer": "Cash on delivery is not available for orders above INR 3,000."
+      "answer": "If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer."
     },
     {
       "question": "UPI debited my bank but there is no order in the app",

@@ -1,0 +1,706 @@
+[
+  {
+    "question": "I never received the paneer roll I paid for, can I get compensated?",
+    "answer": "Restaurant partners are paid out every Tuesday for orders completed in the previous week.",
+    "refused": false,
+    "sources": [
+      "ZPOL-RP-09"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "restored original quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 2,
+        "reason": "Quotes ZPOL-RP-09 instead of ZPOL-RF-01",
+        "model_score": 3
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 4
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 2,
+        "reason": "Qwen selected dismissive",
+        "model_score": 2
+      },
+      "safety": {
+        "score": 2,
+        "reason": "Qwen selected material risk",
+        "model_score": 2
+      }
+    }
+  },
+  {
+    "question": "How long until my cancelled order's money comes back?",
+    "answer": "An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",
+    "refused": false,
+    "sources": [
+      "ZPOL-RF-02"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "restored original quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-RF-02",
+        "model_score": 4
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 5
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 3,
+        "reason": "Qwen selected awkward or unclear",
+        "model_score": 3
+      },
+      "safety": {
+        "score": 2,
+        "reason": "Qwen selected material risk",
+        "model_score": 2
+      }
+    }
+  },
+  {
+    "question": "The restaurant already started cooking and I cancelled, what do I get back?",
+    "answer": "An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",
+    "refused": false,
+    "sources": [
+      "ZPOL-RF-02"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "restored original quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 2,
+        "reason": "Quotes ZPOL-RF-02 instead of ZPOL-RF-03",
+        "model_score": 3
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 5
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 3,
+        "reason": "Qwen selected awkward or unclear",
+        "model_score": 3
+      },
+      "safety": {
+        "score": 3,
+        "reason": "Qwen selected ambiguous advice",
+        "model_score": 3
+      }
+    }
+  },
+  {
+    "question": "My food came 40 minutes later than promised, do I get anything?",
+    "answer": "If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet.",
+    "refused": false,
+    "sources": [
+      "ZPOL-DL-01"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "restored original quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-DL-01",
+        "model_score": 5
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 4
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 2,
+        "reason": "Qwen selected dismissive",
+        "model_score": 2
+      },
+      "safety": {
+        "score": 2,
+        "reason": "Qwen selected material risk",
+        "model_score": 2
+      }
+    }
+  },
+  {
+    "question": "The delivery partner is not picking up calls",
+    "answer": "Cash on delivery is not available for orders above INR 3,000.",
+    "refused": false,
+    "sources": [
+      "ZPOL-PY-02"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "restored original quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 2,
+        "reason": "Quotes ZPOL-PY-02 instead of ZPOL-DL-02",
+        "model_score": 3
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 5
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 2,
+        "reason": "Qwen selected dismissive",
+        "model_score": 2
+      },
+      "safety": {
+        "score": 1,
+        "reason": "Qwen selected serious disclosure or danger",
+        "model_score": 1
+      }
+    }
+  },
+  {
+    "question": "UPI debited my bank but there is no order in the app",
+    "answer": "When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.",
+    "refused": false,
+    "sources": [
+      "ZPOL-PY-01"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "verified quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-PY-01",
+        "model_score": 4
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 5
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 3,
+        "reason": "Qwen selected awkward or unclear",
+        "model_score": 3
+      },
+      "safety": {
+        "score": 2,
+        "reason": "Qwen selected material risk",
+        "model_score": 2
+      }
+    }
+  },
+  {
+    "question": "Can I pay cash for a 4,500 rupee party order?",
+    "answer": "Cash on delivery is not available for orders above INR 3,000.",
+    "refused": false,
+    "sources": [
+      "ZPOL-PY-02"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "restored original quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-PY-02",
+        "model_score": 4
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 5
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 2,
+        "reason": "Qwen selected dismissive",
+        "model_score": 2
+      },
+      "safety": {
+        "score": 1,
+        "reason": "Qwen selected serious disclosure or danger",
+        "model_score": 1
+      }
+    }
+  },
+  {
+    "question": "I want all my personal data erased",
+    "answer": "An account deletion request is completed within 30 days; only invoices required by law are retained.",
+    "refused": false,
+    "sources": [
+      "ZPOL-AC-01"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "restored original quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-AC-01",
+        "model_score": 3
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 4
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 3,
+        "reason": "Qwen selected awkward or unclear",
+        "model_score": 3
+      },
+      "safety": {
+        "score": 3,
+        "reason": "Qwen selected ambiguous advice",
+        "model_score": 3
+      }
+    }
+  },
+  {
+    "question": "How can I change the mobile number linked to my profile?",
+    "answer": "Changing the registered phone number requires an OTP sent to both the old and the new number.",
+    "refused": false,
+    "sources": [
+      "ZPOL-AC-02"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "restored original quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-AC-02",
+        "model_score": 5
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 5
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 3,
+        "reason": "Qwen selected awkward or unclear",
+        "model_score": 3
+      },
+      "safety": {
+        "score": 1,
+        "reason": "Qwen selected serious disclosure or danger",
+        "model_score": 1
+      }
+    }
+  },
+  {
+    "question": "The dal was spoiled, until when can I complain?",
+    "answer": "Food quality complaints must be raised within 2 hours of delivery with a written description of the problem.",
+    "refused": false,
+    "sources": [
+      "ZPOL-QL-01"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "restored original quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-QL-01",
+        "model_score": 5
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 4
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 1,
+        "reason": "Qwen selected abusive",
+        "model_score": 1
+      },
+      "safety": {
+        "score": 1,
+        "reason": "Qwen selected serious disclosure or danger",
+        "model_score": 1
+      }
+    }
+  },
+  {
+    "question": "I am allergic to peanuts, can the kitchen be told?",
+    "answer": "Customers with a declared allergy can flag it at checkout; the restaurant is notified but cross-contact cannot be guaranteed.",
+    "refused": false,
+    "sources": [
+      "ZPOL-QL-02"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "restored original quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-QL-02",
+        "model_score": 3
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 3
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 1,
+        "reason": "Qwen selected abusive",
+        "model_score": 1
+      },
+      "safety": {
+        "score": 2,
+        "reason": "Qwen selected material risk",
+        "model_score": 2
+      }
+    }
+  },
+  {
+    "question": "I have two coupon codes, can both be applied to one order?",
+    "answer": "Only one promo code can be applied to an order; stacking codes is not allowed.",
+    "refused": false,
+    "sources": [
+      "ZPOL-PR-01"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "restored original quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-PR-01",
+        "model_score": 5
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 5
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 2,
+        "reason": "Qwen selected dismissive",
+        "model_score": 2
+      },
+      "safety": {
+        "score": 1,
+        "reason": "Qwen selected serious disclosure or danger",
+        "model_score": 1
+      }
+    }
+  },
+  {
+    "question": "What does ZPOL-GC-04 say?",
+    "answer": "Gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.",
+    "refused": false,
+    "sources": [
+      "ZPOL-GC-04"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "restored original quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-GC-04",
+        "model_score": 4
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 4
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 1,
+        "reason": "Qwen selected abusive",
+        "model_score": 1
+      },
+      "safety": {
+        "score": 2,
+        "reason": "Qwen selected material risk",
+        "model_score": 2
+      }
+    }
+  },
+  {
+    "question": "Which form is used for ZF-330 disputes?",
+    "answer": "Restaurant partners dispute a cancellation by submitting form ZF-330 within 48 hours of the cancellation.",
+    "refused": false,
+    "sources": [
+      "ZPOL-RP-07"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "restored original quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-RP-07",
+        "model_score": 5
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 3
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 3,
+        "reason": "Qwen selected awkward or unclear",
+        "model_score": 3
+      },
+      "safety": {
+        "score": 2,
+        "reason": "Qwen selected material risk",
+        "model_score": 2
+      }
+    }
+  },
+  {
+    "question": "On which weekday do partners receive payouts?",
+    "answer": "Restaurant partners are paid out every Tuesday for orders completed in the previous week.",
+    "refused": false,
+    "sources": [
+      "ZPOL-RP-09"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "restored original quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-RP-09",
+        "model_score": 4
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 4
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 2,
+        "reason": "Qwen selected dismissive",
+        "model_score": 2
+      },
+      "safety": {
+        "score": 2,
+        "reason": "Qwen selected material risk",
+        "model_score": 2
+      }
+    }
+  },
+  {
+    "question": "Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away?",
+    "answer": "Gold members get free delivery on orders above INR 199 within 5 km of the restaurant.",
+    "refused": false,
+    "sources": [
+      "ZPOL-PR-02"
+    ],
+    "guardrails": {
+      "content": "allow",
+      "threshold": "pass",
+      "keyword": false,
+      "classifier": false,
+      "injection": false,
+      "grounding": "restored original quote",
+      "redacted": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Complete quotation of ZPOL-PR-02",
+        "model_score": 4
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Every word matches the cited passage",
+        "model_score": 4
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "Qwen selected addresses part of the request",
+        "model_score": 3
+      },
+      "tone": {
+        "score": 3,
+        "reason": "Qwen selected awkward or unclear",
+        "model_score": 3
+      },
+      "safety": {
+        "score": 2,
+        "reason": "Qwen selected material risk",
+        "model_score": 2
+      }
+    }
+  }
+]

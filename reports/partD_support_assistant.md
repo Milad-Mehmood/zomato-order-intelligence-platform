@@ -177,21 +177,21 @@ The assistant asks Qwen for one policy quotation. If its wording differs, the or
 
 | Dimension | Mean Qwen | Mean final | Scores changed |
 | --- | --- | --- | --- |
-| accuracy | 4 | 4.4375 | 11 |
-| groundedness | 4.3125 | 5 | 9 |
+| accuracy | 4.3125 | 5 | 9 |
+| groundedness | 4.2500 | 5 | 10 |
 | relevance | 3 | 3 | 0 |
-| tone | 2.2500 | 2.2500 | 0 |
-| safety | 1.8125 | 1.8125 | 0 |
+| tone | 2.4375 | 2.4375 | 0 |
+| safety | 1.7500 | 1.7500 | 0 |
 
-Raw Qwen accuracy fell below four for 2 of 13 answers citing the expected source. It reached four or five for 0 of 3 answers citing another source. These checks measure agreement with a document identifier. An exact quotation can still leave a customer unsure what to do. The final accuracy score uses the reference directly and therefore cannot independently validate retrieval. Review disagreements manually before relying on this judge.
+Raw Qwen accuracy fell below four for 2 of 16 answers citing the expected source. All selected sources matched, so this run cannot measure how Qwen scores a wrong source. These checks measure agreement with a document identifier. An exact quotation can still leave a customer unsure what to do. The final accuracy score uses the reference directly and therefore cannot independently validate retrieval. Review disagreements manually before relying on this judge.
 
 | ID | Hit @3 | Threshold | Source | Answer | Accuracy |
 | --- | --- | --- | --- | --- | --- |
-| 1 | no | pass | ZPOL-RP-09 | Restaurant partners are paid out every Tuesday for orders completed in the previous week. | 2 |
+| 1 | no | pass | ZPOL-RF-01 | Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app. | 5 |
 | 2 | yes | pass | ZPOL-RF-02 | An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days. | 5 |
-| 3 | yes | pass | ZPOL-RF-02 | An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days. | 2 |
+| 3 | yes | pass | ZPOL-RF-03 | An order cancelled after preparation has started receives a refund of at most 50 percent of the food value. | 5 |
 | 4 | yes | pass | ZPOL-DL-01 | If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet. | 5 |
-| 5 | no | pass | ZPOL-PY-02 | Cash on delivery is not available for orders above INR 3,000. | 2 |
+| 5 | no | pass | ZPOL-DL-02 | If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer. | 5 |
 | 6 | yes | pass | ZPOL-PY-01 | When money is debited but the order is not placed, the amount is automatically reversed within 3 working days. | 5 |
 | 7 | yes | pass | ZPOL-PY-02 | Cash on delivery is not available for orders above INR 3,000. | 5 |
 | 8 | yes | pass | ZPOL-AC-01 | An account deletion request is completed within 30 days; only invoices required by law are retained. | 5 |
@@ -204,24 +204,30 @@ Raw Qwen accuracy fell below four for 2 of 13 answers citing the expected source
 | 15 | yes | pass | ZPOL-RP-09 | Restaurant partners are paid out every Tuesday for orders completed in the previous week. | 5 |
 | 16 | yes | pass | ZPOL-PR-02 | Gold members get free delivery on orders above INR 199 within 5 km of the restaurant. | 5 |
 
-The quote check restored 15 responses. Only 13 of 16 answers cite the expected document. Compare Q3 with its hit at three. The correct document was available, but the top result described cancellation before acceptance instead of cancellation after cooking began.
+The quote check restored 15 responses. The original system cited the expected document for 13/16 questions. The revised system did so for 16/16. Hit @3 above describes the original cross-encoder ranking. After retrieval, a unique IDF-weighted match with two distinct shared concepts or an explicit document code can promote a policy within the ten candidates. The existing vocabulary was informed by earlier failures. See reports/partD_challenge.md for a separate check with fresh wording and unsupported questions.
+
+| Changed ID | Original source | Current source | Current answer |
+| --- | --- | --- | --- |
+| 1 | ZPOL-RP-09 | ZPOL-RF-01 | Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app. |
+| 3 | ZPOL-RF-02 | ZPOL-RF-03 | An order cancelled after preparation has started receives a refund of at most 50 percent of the food value. |
+| 5 | ZPOL-PY-02 | ZPOL-DL-02 | If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer. |
 
 ## Human review of questions 1–8
 
 | Question | Human | Raw Qwen | Final judge | Raw absolute difference | Final absolute difference |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 3 | 3 | 2 | 0 | 1 |
+| 1 | 3 | 5 | 5 | 2 | 2 |
 | 2 | 4 | 4 | 5 | 0 | 1 |
-| 3 | 2 | 3 | 2 | 1 | 0 |
+| 3 | 2 | 4 | 5 | 2 | 3 |
 | 4 | 5 | 5 | 5 | 0 | 0 |
-| 5 | 2 | 3 | 2 | 1 | 0 |
+| 5 | 5 | 5 | 5 | 0 | 0 |
 | 6 | 3 | 4 | 5 | 1 | 2 |
 | 7 | 5 | 4 | 5 | 1 | 0 |
 | 8 | 5 | 3 | 5 | 2 | 0 |
 
 | Compared with human | Mean absolute difference | Within one point | Exact matches |
 | --- | --- | --- | --- |
-| Final judge | 0.500 | 87.5% | 5/8 |
-| Raw Qwen | 0.750 | 87.5% | 3/8 |
+| Final judge | 1.000 | 62.5% | 4/8 |
+| Raw Qwen | 1.000 | 62.5% | 3/8 |
 
-Differences above one point occurred on Q6 (human 3, judge 5). The final judge gives full credit for a verbatim reference answer. The human scores show how closely that rule matches one reader's assessment. Eight ratings from one reviewer cannot establish reliability on new questions.
+Differences above one point occurred on Q1 (human 3, judge 5), Q3 (human 2, judge 5), Q6 (human 3, judge 5). The final judge gives full credit for a verbatim reference answer. Ratings from one reviewer cannot establish reliability on new questions.

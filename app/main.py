@@ -78,7 +78,7 @@ async def measure(request: Request, call_next):
         failed = response.status_code >= 400
         return response
     finally:
-        version = app.state.info.get(path.split('/')[-1], {}).get('version', 'support-v1')
+        version = app.state.info.get(path.split('/')[-1], {}).get('version', 'support-v2')
         # Keep disk I/O and the metrics lock off the event loop.
         elapsed = (perf_counter() - start) * 1000
         await run_in_threadpool(
@@ -129,10 +129,9 @@ def ask(query: Question, request: Request):
     with app.state.support_lock:
         response = answer(query.question)
     if query.require_confirmation and response['sources']:
-        from app.policy_review import PolicyReview
-        from app.support import REFUSAL
-        review = PolicyReview(json.loads(Path('data/help_center.json').read_text()))
-        decision, _, reason = review.assess(query.question, response['sources'][0])
+        from app.support import REFUSAL, REVIEWER
+        # Strict mode requires agreement with the original neural result.
+        decision, _, reason = REVIEWER.assess(query.question, response['guardrails']['neural_top'])
         response['guardrails']['policy_review'] = reason
         if decision == 'review':
             response.update(answer=REFUSAL, refused=True, sources=[])
