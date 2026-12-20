@@ -28,6 +28,7 @@ with TestClient(app) as client:
             info = r.json()
             for key, model in [('eta', eta), ('cancel-risk', cancel)]:
                 assert info[key]['model'] == type(model.steps[-1][1]).__name__
+                assert info[key]['model_features'] == model[1].get_feature_names_out().tolist()
                 assert info[key]['features'] == RAW_FEATURES and info[key]['version']
         print(path, r.status_code)
     for row, value, p in zip(rows.to_dict('records'), expected, probabilities):

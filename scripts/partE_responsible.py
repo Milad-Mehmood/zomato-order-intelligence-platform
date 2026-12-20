@@ -197,6 +197,16 @@ for customers. Do not use the estimate to penalise a restaurant or rider.
 
 {common}
 
+## Model inputs
+
+The API accepts a common order schema for both prediction endpoints. The ETA
+regressor uses these transformed columns after the shared feature step.
+
+{', '.join(eta[1].get_feature_names_out())}
+
+Restaurant ID supplies the historical preparation estimate. The order time
+determines the peak indicator. The full design remains in the experiment log.
+
 ## Held-out metrics
 
 {eta_metrics}

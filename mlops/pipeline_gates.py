@@ -26,9 +26,9 @@ def data_gate(train, pipelines, min_share=0.05):
         values = pipeline[:2].transform(train[RAW_FEATURES])
         if hasattr(values, "toarray"):
             values = values.toarray()
-        # Linear models omit one reference level for each of five categories.
-        encoder = pipeline[1].named_transformers_["cat"]["encode"]
-        expected = 30 if encoder.drop == "first" else 35
+        # Frozen design widths, independent of the loaded files. ETA has
+        # four dispatch inputs, three missing flags and two weather dummies.
+        expected = {"eta": 9, "cancel": 35}[name]
         details.append(f"{name} features {values.shape[1]}/{expected}")
         if values.shape[1] != expected or pipeline[-1].n_features_in_ != expected:
             issues.append(f"{name} feature count mismatch")

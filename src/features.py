@@ -44,6 +44,8 @@ def build_features(df, freq_counts):
     wet = out["weather"].map({"clear": 0, "rain": 1, "heavy_rain": 1})
     out["wet_distance"] = out["distance_km"] * wet
     out["distance_band"] = distance_band(out["distance_km"]).astype(object)
+    for field in ("distance_km", "weather", "rider_load"):
+        out[f"{field}_missing"] = out[field].isna().astype(int)
     return out
 
 

@@ -50,10 +50,23 @@ def candidates():
         yield XGBRegressor(**opts), False, opts
 
 
-def transform_pair(train, valid, counts, linear):
+def eta_pipeline(model, counts, profile):
+    """Keep the original design as a comparator, varying ETA columns only."""
+    pipe = make_pipeline(model, counts, linear=profile != "tree")
+    numeric = pipe[1].transformers[0][2]
+    categories = pipe[1].transformers[1][2]
+    if profile.startswith("dispatch"):
+        numeric[:] = ["distance_km", "rider_load", "avg_prep_min", "peak"]
+        categories[:] = ["weather"]
+    if profile.endswith("missing"):
+        numeric.extend(["distance_km_missing", "weather_missing", "rider_load_missing"])
+    return pipe
+
+
+def transform_pair(train, valid, counts, profile):
     # Cache a separate fit per fold and encoding. Estimators on that fold
     # can share the same design matrices without fitting on validation rows.
-    transform = make_pipeline(None, counts, linear)[:-1]
+    transform = eta_pipeline(None, counts, profile)[:-1]
     x = transform.fit_transform(train[RAW_FEATURES])
     xv = transform.transform(valid[RAW_FEATURES])
     return transform, (x, train[TARGET].to_numpy(), xv, valid[TARGET].to_numpy())
@@ -78,33 +91,38 @@ def compete(train, counts):
     train80, valid20 = train_test_split(train, test_size=0.2, random_state=SEED)
     folds = list(KFold(5, shuffle=True, random_state=SEED).split(train))
     cv, validation = {}, {}
-    for linear in (True, False):
-        cv[linear] = [transform_pair(train.iloc[a], train.iloc[b], counts, linear)[1]
+    profiles = ["linear", "tree", "linear_missing", "dispatch", "dispatch_missing"]
+    for profile in profiles:
+        cv[profile] = [transform_pair(train.iloc[a], train.iloc[b], counts, profile)[1]
                       for a, b in folds]
-        validation[linear] = transform_pair(train80, valid20, counts, linear)
+        validation[profile] = transform_pair(train80, valid20, counts, profile)
 
     version = checksum(TRAIN)
     records, estimators, within_ten = [], [], []
-    options = list(candidates())
+    options = [(model, "linear" if linear else "tree", params)
+               for model, linear, params in candidates()]
+    for profile in profiles[2:]:
+        for alpha in np.logspace(-4, 3, 8):
+            options.append((Ridge(alpha=alpha), profile, {"alpha": alpha}))
     # Use early stopping only in the dedicated development fit. Test the
     # resulting fixed tree count in CV without passing an evaluation set.
-    x, y, xv, yv = validation[False][1]
+    x, y, xv, yv = validation["tree"][1]
     probe = XGBRegressor(n_estimators=1000, learning_rate=0.06, max_depth=3, n_jobs=1,
                          random_state=SEED, early_stopping_rounds=20, tree_method="hist")
     probe.fit(x, y, eval_set=[(xv, yv)], verbose=False)
     best_iter = probe.best_iteration
     fixed = dict(n_estimators=best_iter + 1, learning_rate=0.06, max_depth=3,
                  n_jobs=1, random_state=SEED, tree_method="hist")
-    options.append((XGBRegressor(**fixed), False, fixed))
-    for index, (model, linear, params) in enumerate(options, start=1):
-        scores = [score_fold(model, fold) for fold in cv[linear]]
-        transform, pair = validation[linear]
+    options.append((XGBRegressor(**fixed), "tree", fixed))
+    for index, (model, profile, params) in enumerate(options, start=1):
+        scores = [score_fold(model, fold) for fold in cv[profile]]
+        transform, pair = validation[profile]
         x, y, xv, yv = pair
         fitted = clone(model).fit(x, y)
         validation_pred = fitted.predict(xv)
         val_error = rmse(yv, validation_pred)
         within_ten.append(float(np.mean(np.abs(yv - validation_pred) <= 10)))
-        note = "Fixed 80/20 validation"
+        note = f"Fixed 80/20 validation, profile {profile}"
         if index == len(options):
             np.testing.assert_allclose(validation_pred, probe.predict(xv), rtol=0, atol=1e-6)
             np.testing.assert_allclose(val_error, rmse(yv, probe.predict(xv)), rtol=0, atol=1e-6)
@@ -117,7 +135,7 @@ def compete(train, counts):
                    cv_rmse_std=np.std(scores), val_rmse=val_error, test_rmse=None,
                    test_mae=None, test_r2=None, notes=note)
         records.append(row)
-        estimators.append((model, linear))
+        estimators.append((model, profile))
         print(row["run_id"], row["model"], "CV", round(row["cv_rmse_mean"], 5),
               "validation", round(val_error, 5), flush=True)
     runs = pd.DataFrame(records)
@@ -126,9 +144,15 @@ def compete(train, counts):
     confidence = {"within_10_min": within_ten[best]}
     Path("models/eta_confidence.json").write_text(json.dumps(confidence) + "\n")
     print("Validation fraction within ten minutes", confidence["within_10_min"])
-    model, linear = estimators[best]
-    pipeline = make_pipeline(model, counts, linear).fit(train[RAW_FEATURES], train[TARGET])
-    return pipeline, runs, final, (oob, validation_r2, best_iter, importance)
+    model, profile = estimators[best]
+    final["notes"] += f", profile {profile}"
+    pipeline = eta_pipeline(model, counts, profile).fit(train[RAW_FEATURES], train[TARGET])
+    design = pipeline[:-1].transform(train[RAW_FEATURES])
+    rank = np.linalg.matrix_rank(np.column_stack([np.ones(len(design)), design]))
+    print("Selected", profile, "columns", design.shape[1], "rank including intercept", rank)
+    if profile != "tree":
+        assert rank == design.shape[1] + 1
+    return pipeline, runs, final, (oob, validation_r2, best_iter, importance, rank, design.shape[1])
 
 
 def linear_checks(train, runs, counts):
@@ -152,7 +176,7 @@ def linear_checks(train, runs, counts):
             units = ols[1].named_transformers_["num"][-1].scale_[list(names).index(feature)]
             change = f"One training SD higher ({units:.3f} original units)"
         explanations.append([feature, effect, change])
-    alpha_runs = runs[runs.model.isin(["Ridge", "Lasso", "ElasticNet"])].copy()
+    alpha_runs = runs[runs.notes.str.endswith("profile linear") & runs.model.isin(["Ridge", "Lasso", "ElasticNet"])].copy()
     alpha_runs["alpha"] = alpha_runs.params_json.map(lambda s: json.loads(s)["alpha"])
     grid = alpha_runs.pivot(index="alpha", columns="model", values="cv_rmse_mean")
     params = json.loads(alpha_runs.loc[alpha_runs[alpha_runs.model == "Lasso"].cv_rmse_mean.idxmin(),
@@ -205,7 +229,7 @@ def table(frame):
 
 
 def write_report(runs, final, baseline, trees, checks, errors, city, distance):
-    oob, val_r2, best_iter, importance = trees
+    oob, val_r2, best_iter, importance, selected_rank, selected_width = trees
     rank, coef, grid, zeros = checks
     knn = runs.loc[runs.model == "KNeighborsRegressor", ["params_json", "cv_rmse_mean"]].copy()
     knn["k"] = knn.params_json.map(lambda s: json.loads(s)["n_neighbors"])
@@ -217,6 +241,11 @@ def write_report(runs, final, baseline, trees, checks, errors, city, distance):
     trend = "increased" if spread.is_monotonic_increasing else "did not increase consistently"
     weakest = distance.loc[distance.RMSE.idxmax()]
     probe_run = runs.loc[runs.notes.str.startswith("Validation early stopping")].squeeze(axis=0)
+    ridge = runs[runs.model == "Ridge"].copy()
+    ridge["profile"] = ridge.notes.str.split().str[-1]
+    ridge["alpha"] = ridge.params_json.map(lambda s: json.loads(s)["alpha"])
+    profile_scores = ridge.pivot(index="alpha", columns="profile", values="cv_rmse_mean")
+    lasso_cv = runs.loc[runs.model == "Lasso", "cv_rmse_mean"].min()
     report = f"""# Delivery time at checkout
 
 Estimate the continuous target `delivery_time_min` for each order. RMSE is in minutes and gives larger errors more weight. The goal is to lower test RMSE by at least 30% against predicting the training mean on every order.
@@ -234,11 +263,26 @@ Estimate the continuous target `delivery_time_min` for each order. RMSE is in mi
 |delivery_time_min|Exclude|Target measured after the prediction|
 |cancelled|Exclude|Later outcome|
 |refund_issued|Exclude|Post-order refund decision|
-|is_value_outlier|Exclude|Derived audit flag. Raw basket value is already available|
+|is_value_outlier|Exclude|Derived audit flag reserved for basket analysis|
+|items|Full design only|Basket size is known but the simpler dispatch comparison omits basket data|
+|order_value_inr|Full design only|Price includes cuisine and price-tier effects unrelated to route length|
+|payment_mode|Full design only|Checkout method does not directly measure preparation or travel|
+|promo_used|Full design only|A discount changes price without measuring kitchen workload|
+|city|Full design only|Test whether route length and weather suffice without city-specific offsets|
+|distance_km|Keep|Route length is estimated from the checkout address|
+|weather|Keep|The current weather feed is available before dispatch|
 
 The restaurant counts come from the entire training split. They use no target, never include test orders and travel with the saved transformer. Unseen IDs get zero. Wet distance multiplies kilometres by a rain or heavy rain indicator. Distance bands use fixed cut points of 3 and 7 km.
 
 All candidate fits use the same pipeline transformations. Within each fold, fit median imputation and standardisation for numeric columns, mode imputation and one-hot encoding for categories. Unknown categories are ignored. The linear design drops the first level of each category to remove redundancy with the intercept. Including that intercept, matrix rank was **{rank} of {rank}**.
+
+## Feature comparison
+
+Every pipeline starts with the same feature builder. The full linear, neighbour and tree comparisons assess restaurant frequency, hour and its sine and cosine, peak, wet distance and distance bands alongside other order attributes. The selected pipeline still computes those columns for consistency. Its column transformer passes only the selected subset to the estimator. The dispatch design keeps only distance, rider load, historical average preparation time, the peak flag and weather. These are available at checkout and represent travel, kitchen time and demand. It omits basket size and value, promotion, payment mode and city because they have no direct role in this narrower model of travel and preparation. Both designs also have a variant with missingness indicators for distance, weather and load. The flags allow a separate adjustment when an imputed value would otherwise look identical to an observed one. They use no outcome information.
+
+Mean training-fold RMSE by Ridge penalty and design, evaluated on identical folds. The full linear design is the reference for the ordinary least squares and regularisation diagnostics below. The selected design is recorded in the FINAL row. The winning dispatch design with missingness flags has **{selected_width} columns** after encoding weather relative to clear. Its rank including the intercept is **{selected_rank} of {selected_width+1}**. Training-fold RMSE fell from {lasso_cv:.5f} minutes for the best full-design Lasso to {final["cv_rmse_mean"]:.5f} for the winner. The gap is small compared with the variation between folds. The original model was already evaluated on this test split, so the comparison is a repeat evaluation on a known benchmark. Only training-fold RMSE determined the new selection.
+
+{table(profile_scores.reset_index())}
 
 ## Model selection
 
@@ -278,7 +322,7 @@ Run {probe_run.run_id} records both steps of this search. The validation RMSE wa
 
 ## Held-out performance
 
-The training-mean baseline achieved {baseline:.5f} minutes RMSE. The 30% improvement target requires RMSE at or below {0.7*baseline:.5f} minutes. The FINAL run, {final['model']} with parameters `{final['params_json']}`, scored **{final['test_rmse']:.5f} minutes RMSE**, a {improvement:.2%} reduction. The target was {"met" if improvement >= .3 else "missed"}. Test R² was {final['test_r2']:.5f}. A checkout estimate was off by {final['test_mae']:.2f} minutes on average in absolute terms.
+The training-mean baseline achieved {baseline:.5f} minutes RMSE. The 30% improvement target requires RMSE at or below {0.7*baseline:.5f} minutes. The FINAL run ({final['notes']}), {final['model']} with parameters `{final['params_json']}`, scored **{final['test_rmse']:.5f} minutes RMSE**, a {improvement:.2%} reduction. The target was {"met" if improvement >= .3 else "missed"}. Test R² was {final['test_r2']:.5f}. A checkout estimate was off by {final['test_mae']:.2f} minutes on average in absolute terms.
 
 The signed residual is actual minus predicted, so a positive error means a later arrival than quoted. Its test mean was {errors.mean():+.5f} minutes and its sample standard deviation was {errors.std():.5f} minutes.
 

@@ -59,7 +59,8 @@ async def lifespan(app):
         if name == 'cancel-risk':
             digest.update(config.read_bytes())
         state.info[name] = dict(model=type(pipeline.steps[-1][1]).__name__,
-                                version=digest.hexdigest()[:12], features=RAW_FEATURES)
+                                version=digest.hexdigest()[:12], features=RAW_FEATURES,
+                                model_features=pipeline[1].get_feature_names_out().tolist())
     yield
 
 
