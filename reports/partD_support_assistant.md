@@ -208,4 +208,15 @@ The quote check restored 15 responses. Only 13 of 16 answers cite the expected d
 
 ## Human review of questions 1–8
 
-Human accuracy ratings have not yet been recorded.
+| Question | Human | Judge | Absolute difference |
+| --- | --- | --- | --- |
+| 1 | 3 | 2 | 1 |
+| 2 | 4 | 5 | 1 |
+| 3 | 2 | 2 | 0 |
+| 4 | 5 | 5 | 0 |
+| 5 | 2 | 2 | 0 |
+| 6 | 3 | 5 | 2 |
+| 7 | 5 | 5 | 0 |
+| 8 | 5 | 5 | 0 |
+
+Mean absolute difference 0.500. Share within one point 87.5%.
