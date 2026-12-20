@@ -1,0 +1,6 @@
+{
+  "model": "XGBoost",
+  "threshold": 0.59,
+  "oof_cost_per_1000": 5607.755016722408,
+  "higher_threshold": 0.69
+}
