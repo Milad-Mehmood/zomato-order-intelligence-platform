@@ -42,4 +42,4 @@ Both rows cover the same 2,392 test orders.
 
 ## Serving recommendation
 
-Serve XGBoost. It catches about 60% of cancellations against 53% for the network at their respective operating points. Its higher PR-AUC also indicates better ranking across thresholds. It saves about INR 364 per 1,000 orders under the assumed costs, and SHAP lets a support lead inspect the contribution of distance, payment and rider workload. Reassess that choice if the cost of contacting customers changes. Neither score justifies automatically cancelling an order.
+I would deploy XGBoost because it detects more cancellations and saves about ₹364 per 1,000 orders under the assumed costs. It catches about 60% of cancellations compared with 53% for the neural network. I would keep the neural network for future improvements.

@@ -98,20 +98,23 @@ Measure extra false alerts and staff time alongside the change in recall.
 The lower cutoff minimises out-of-fold training cost. To reserve calls for higher
 scores, the second cutoff minimises the same cost among thresholds at least 0.10
 above the first. This spacing is an operational assumption. Neither cutoff uses
-the test labels. The test mix gives the following expected workload.
+the test labels. The table shows orders in each band. The high band gives the maximum number of calls because the data contain no customer replies.
 
 | Score p | Action | Test orders | Orders per 1,000 | Error costs in test sample | INR per 1,000 |
 | --- | --- | --- | --- | --- | --- |
 | p < 0.59 | No action | 1961 | 819.82 | 63 missed cancellations × INR 120 | 3160.54 |
 | 0.59 ≤ p < 0.69 | Proactive confirmation message | 187 | 78.18 | 165 unnecessary messages × INR 15 | 1034.70 |
-| p ≥ 0.69 | Human support call | 244 | 102.01 | 172 unnecessary calls × INR 15 | 1078.60 |
+| p ≥ 0.69 | Confirmation message, then a human support call if unanswered | 244 | 102.01 | 172 false flags × INR 15 | 1078.60 |
 
 Total estimated error cost is INR 5273.83 per 1,000 orders. The exercise assigns
 INR 15 to each false flag and INR 120 to each missed cancellation. The same proxy
 applies to unnecessary messages and calls here because separate channel costs
-are unavailable. Measure actual staffing costs and prevented cancellations in a
-pilot before comparing the two interventions. A support agent checks order status
-and contact preferences before calling. No flag alone authorises cancellation.
+are unavailable. I would first send a confirmation message. For a high-risk order,
+I would have a support agent call only if the customer did not respond. I would
+never cancel an order automatically because the model could be wrong.
+
+The cost calculation counts each false flag once. A pilot would need to measure
+response rates and the actual cost of messages and follow-up calls.
 
 ## Privacy inventory
 

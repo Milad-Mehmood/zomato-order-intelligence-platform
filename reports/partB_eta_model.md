@@ -152,7 +152,7 @@ Short covers up to 3 km, medium covers over 3 through 7 km, and long covers over
 | long             |      330 |  6.27951 |  0.16467 |       6.28689 |
 | distance missing |       91 | 14.07124 | -0.08047 |      14.14897 |
 
-Residual spread increased from short to medium to long. Wider errors call for wider arrival windows. The least reliable distance group was distance missing with RMSE 14.07 minutes, so the app should avoid precise promises there. The random split tests the same synthetic period and cannot establish performance after a change in dispatch or kitchen operations.
+Residual spread increased from short to medium to long. Wider errors call for wider arrival windows. The least reliable distance group was distance missing with RMSE 14.07 minutes, so I would ask the customer to confirm their location before giving a precise ETA. The random split tests the same synthetic period and cannot establish performance after a change in dispatch or kitchen operations.
 
 ## Saved model
 

@@ -92,7 +92,7 @@ def write_report(train, test, cv, sweep, choice, size, r):
     missed = int(selected.FN - default.FN)
     saved = FP_COST * avoided
     extra = FN_COST * missed
-    tradeoff = (f"At {choice['threshold']:.2f}, avoiding {avoided} false alarms saves INR {saved:,} "
+    tradeoff = (f"I would accept the trade-off at {choice['threshold']:.2f}. Avoiding {avoided} unnecessary calls to customers saves INR {saved:,} "
                 f"across the test cohort. The {missed} additional missed cancellations cost INR {extra:,}, "
                 f"leaving a net saving of INR {saved - extra:,}. With the same call cost, the advantage "
                 f"disappears at INR {saved / missed:.2f} per missed cancellation."
@@ -198,7 +198,7 @@ The complete training sweep is in `experiments/cancel_cost_sweep.csv`.
 {table(grid)}
 
 The separate oversight cutoff {choice['higher_threshold']:.2f} is the lowest-cost grid
-point at least 0.10 above the main cutoff, keeping a distinct band for calls. This is
+point at least 0.10 above the main cutoff, reserving follow-up calls for high scores when customers do not reply. This is
 an operational constraint. The two-error cost model cannot establish the effect of calling
 instead of messaging.
 

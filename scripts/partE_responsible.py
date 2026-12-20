@@ -83,7 +83,7 @@ def oversight(test, choice):
         (f"p < {low:.2f}", "No action", test.score < low, 1, 120, "missed cancellations"),
         (f"{low:.2f} ≤ p < {high:.2f}", "Proactive confirmation message",
          (test.score >= low) & (test.score < high), 0, 15, "unnecessary messages"),
-        (f"p ≥ {high:.2f}", "Human support call", test.score >= high, 0, 15, "unnecessary calls")
+        (f"p ≥ {high:.2f}", "Confirmation message, then a human support call if unanswered", test.score >= high, 0, 15, "false flags")
     ]
     rows, total, volume = [], 0, 0
     for band, action, mask, error_label, price, error in policies:
@@ -103,16 +103,19 @@ def oversight(test, choice):
 The lower cutoff minimises out-of-fold training cost. To reserve calls for higher
 scores, the second cutoff minimises the same cost among thresholds at least 0.10
 above the first. This spacing is an operational assumption. Neither cutoff uses
-the test labels. The test mix gives the following expected workload.
+the test labels. The table shows orders in each band. The high band gives the maximum number of calls because the data contain no customer replies.
 
 {table(headers, rows)}
 
 Total estimated error cost is INR {total:.2f} per 1,000 orders. The exercise assigns
 INR 15 to each false flag and INR 120 to each missed cancellation. The same proxy
 applies to unnecessary messages and calls here because separate channel costs
-are unavailable. Measure actual staffing costs and prevented cancellations in a
-pilot before comparing the two interventions. A support agent checks order status
-and contact preferences before calling. No flag alone authorises cancellation."""
+are unavailable. I would first send a confirmation message. For a high-risk order,
+I would have a support agent call only if the customer did not respond. I would
+never cancel an order automatically because the model could be wrong.
+
+The cost calculation counts each false flag once. A pilot would need to measure
+response rates and the actual cost of messages and follow-up calls."""
 
 
 def privacy():

@@ -164,7 +164,7 @@ The complete training sweep is in `experiments/cancel_cost_sweep.csv`.
 | 0.950000 | 8941 | 1 | 625 | 1 | 0.500000 | 0.001597 | 0.003185 | 7840.196488 |
 
 The separate oversight cutoff 0.69 is the lowest-cost grid
-point at least 0.10 above the main cutoff, keeping a distinct band for calls. This is
+point at least 0.10 above the main cutoff, reserving follow-up calls for high scores when customers do not reply. This is
 an operational constraint. The two-error cost model cannot establish the effect of calling
 instead of messaging.
 
@@ -183,7 +183,7 @@ Compared with 0.50, the selected rule changes the false-positive count by
 -269.65 per 1,000 orders.
 These are estimated error costs under the supplied assumptions.
 
-At 0.59, avoiding 171 false alarms saves INR 2,565 across the test cohort. The 16 additional missed cancellations cost INR 1,920, leaving a net saving of INR 645. With the same call cost, the advantage disappears at INR 160.31 per missed cancellation.
+I would accept the trade-off at 0.59. Avoiding 171 unnecessary calls to customers saves INR 2,565 across the test cohort. The 16 additional missed cancellations cost INR 1,920, leaving a net saving of INR 645. With the same call cost, the advantage disappears at INR 160.31 per missed cancellation.
 
 ## What drove XGBoost's test scores?
 

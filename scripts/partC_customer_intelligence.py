@@ -32,9 +32,9 @@ def profiles():
     groups = customers.groupby(model.labels_)[BEHAVIOUR]
     centers = groups.mean()
     names = {
-        centers.late_night_share.idxmax(): ("Late-night large baskets", "Reserve rider capacity near kitchens open late."),
-        centers.monthly_orders.idxmax(): ("Frequent deal users", "Test a reward after every fifth purchase."),
-        centers.avg_order_value_inr.idxmin(): ("Occasional small baskets", "Offer a low-cost single-person lunch bundle."),
+        centers.late_night_share.idxmax(): ("Late-night large baskets", "I would deploy additional riders during late-night hours."),
+        centers.monthly_orders.idxmax(): ("Frequent deal users", "I would introduce a loyalty programme with rewards after every five orders."),
+        centers.avg_order_value_inr.idxmin(): ("Occasional small baskets", "I would offer discounts to encourage these customers to order more frequently."),
     }
     assert len(names) == k
     rows = []
@@ -109,7 +109,7 @@ The first two rules use order value alone. The IQR fences extend 1.5 IQR beyond 
 
 {metrics("Contamination", sensitivity)}
 
-For this synthetic feed, I would use the absolute z-score rule. It caught {z_hits} injected baskets in {z_count} alerts. The 1% isolation forest caught {forest_hits} in {forest_count} alerts. Part A's training value skewness of {train.order_value_inr.skew():.4f} signals a strong right tail. Such skew can generate false alarms, and frequent extremes can inflate the mean and standard deviation enough to mask unusual orders. Neither problem caused an error here because the injected baskets sit well beyond ordinary purchases. Before using the rule on real orders, check flagged cases manually and track missed cases as the basket mix changes."""
+I would use the absolute z-score rule but would not rely on it alone. It caught {z_hits} injected baskets in {z_count} alerts. The 1% isolation forest caught {forest_hits} in {forest_count} alerts. Part A's training value skewness of {train.order_value_inr.skew():.4f} signals a strong right tail. Such skew can generate false alarms, and frequent extremes can inflate the mean and standard deviation enough to mask unusual orders. Neither problem caused an error here because the injected baskets sit well beyond ordinary purchases. I would first test it on real-world data and manually verify flagged orders before taking any action."""
 
 
 def ratings():

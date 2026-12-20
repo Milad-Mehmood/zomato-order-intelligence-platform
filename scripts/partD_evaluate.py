@@ -102,7 +102,7 @@ def retrieval():
     table(["Threshold", "Golden answered", "Outside refused", "Combined"], sweep)
     report.append(f"Lowest maximiser {cutoff:.2f}. A lower cutoff risks unrelated answers. A higher "
                   "cutoff can hide useful policies. Passing the guard measures coverage, not correctness. "
-                  f"The exact refusal is `{REFUSAL}`.")
+                  f"The exact refusal is `{REFUSAL}`. If the assistant is unsure about a refund or payment, I would have it decline to answer and refer the customer to human support.")
     print("Retrieval", metrics, "threshold", cutoff, flush=True)
     return golden, ranks
 

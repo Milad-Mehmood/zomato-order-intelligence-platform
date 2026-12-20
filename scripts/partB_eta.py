@@ -336,7 +336,7 @@ Short covers up to 3 km, medium covers over 3 through 7 km, and long covers over
 
 {table(distance)}
 
-Residual spread {trend} from short to medium to long. Wider errors call for wider arrival windows. The least reliable distance group was {weakest.Group} with RMSE {weakest.RMSE:.2f} minutes, so the app should avoid precise promises there. The random split tests the same synthetic period and cannot establish performance after a change in dispatch or kitchen operations.
+Residual spread {trend} from short to medium to long. Wider errors call for wider arrival windows. The least reliable distance group was {weakest.Group} with RMSE {weakest.RMSE:.2f} minutes, so I would ask the customer to confirm their location before giving a precise ETA. The random split tests the same synthetic period and cannot establish performance after a change in dispatch or kitchen operations.
 
 ## Saved model
 

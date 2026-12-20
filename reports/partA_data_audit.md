@@ -108,7 +108,7 @@ Shapiro–Wilk uses 500 randomly selected orders per group, seed 42. H0 assumes 
 
 Reject normality for clear, rain. Both comparisons use ranks on all relevant training orders. A rank difference need not be a mean difference.
 
-H0 assumes equal delivery time distributions for clear and rainy weather. H1 assumes they differ. Mann–Whitney U = 5216525, p = 3.26992e-65. The observed rain minus clear mean difference is 5.95 minutes. Weather-specific timing estimates merit review.
+H0 assumes equal delivery time distributions for clear and rainy weather. H1 assumes they differ. Mann–Whitney U = 5216525, p = 3.26992e-65. The observed rain minus clear mean difference is 5.95 minutes. During rain, I would first increase the delivery fee by 2.5% to 5% and use the extra money to deploy additional drivers and riders. If I could not get more riders, I would reduce the delivery radius. I would test this fee range in a pilot to see whether it covers the extra staffing cost.
 
 A Type I error would mean reporting a weather difference when none exists. A Type II error would mean missing a real weather difference.
 

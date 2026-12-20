@@ -132,7 +132,7 @@ def inference(d):
     chi, p_chi, df, expected = stats.chi2_contingency(observed)
     expected = pd.DataFrame(expected, index=observed.index, columns=observed.columns)
     margin = 1.96 * y.std(ddof=1) / np.sqrt(len(y))
-    weather_decision = ("Weather-specific timing estimates merit review."
+    weather_decision = ("During rain, I would first increase the delivery fee by 2.5% to 5% and use the extra money to deploy additional drivers and riders. If I could not get more riders, I would reduce the delivery radius. I would test this fee range in a pilot to see whether it covers the extra staffing cost."
                         if comparison.pvalue < alpha else "The data give little evidence for separate weather estimates.")
     city_decision = ("Investigate variation across cities." if cities.pvalue < alpha else
                      "There is insufficient evidence to set different delivery promises by city alone.")

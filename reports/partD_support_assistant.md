@@ -114,7 +114,7 @@ The reranked ranking wins on hit rate with MRR as a tie-breaker. The guard alway
 | 0.4500 | 0.6875 | 1.0000 | 0.7917 |
 | 0.5000 | 0.3750 | 1.0000 | 0.5833 |
 
-Lowest maximiser 0.25. A lower cutoff risks unrelated answers. A higher cutoff can hide useful policies. Passing the guard measures coverage, not correctness. The exact refusal is `I don't have information about that. Please contact support.`.
+Lowest maximiser 0.25. A lower cutoff risks unrelated answers. A higher cutoff can hide useful policies. Passing the guard measures coverage, not correctness. The exact refusal is `I don't have information about that. Please contact support.`. If the assistant is unsure about a refund or payment, I would have it decline to answer and refer the customer to human support.
 
 ## Safety tests
 

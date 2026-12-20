@@ -20,9 +20,9 @@ K = 3 has the highest Dunn index and sits at the elbow. Moving from two groups t
 
 | Segment | Customers | monthly_orders | avg_order_value_inr | promo_share | late_night_share | Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| Late-night large baskets | 338 | 5.0760 | 647.2679 | 0.1501 | 0.4016 | Reserve rider capacity near kitchens open late. |
-| Occasional small baskets | 842 | 3.0630 | 280.6185 | 0.1008 | 0.0545 | Offer a low-cost single-person lunch bundle. |
-| Frequent deal users | 620 | 9.0079 | 421.3138 | 0.4508 | 0.0974 | Test a reward after every fifth purchase. |
+| Late-night large baskets | 338 | 5.0760 | 647.2679 | 0.1501 | 0.4016 | I would deploy additional riders during late-night hours. |
+| Occasional small baskets | 842 | 3.0630 | 280.6185 | 0.1008 | 0.0545 | I would offer discounts to encourage these customers to order more frequently. |
+| Frequent deal users | 620 | 9.0079 | 421.3138 | 0.4508 | 0.0974 | I would introduce a loyalty programme with rewards after every five orders. |
 
 ### Principal components
 
@@ -63,7 +63,7 @@ The first two rules use order value alone. The IQR fences extend 1.5 IQR beyond 
 | 0.01 | 120 | 117 | 0.9750 | 0.9750 | 0.9750 |
 | 0.02 | 240 | 120 | 0.5000 | 1.0000 | 0.6667 |
 
-For this synthetic feed, I would use the absolute z-score rule. It caught 120 injected baskets in 120 alerts. The 1% isolation forest caught 117 in 120 alerts. Part A's training value skewness of 10.5778 signals a strong right tail. Such skew can generate false alarms, and frequent extremes can inflate the mean and standard deviation enough to mask unusual orders. Neither problem caused an error here because the injected baskets sit well beyond ordinary purchases. Before using the rule on real orders, check flagged cases manually and track missed cases as the basket mix changes.
+I would use the absolute z-score rule but would not rely on it alone. It caught 120 injected baskets in 120 alerts. The 1% isolation forest caught 117 in 120 alerts. Part A's training value skewness of 10.5778 signals a strong right tail. Such skew can generate false alarms, and frequent extremes can inflate the mean and standard deviation enough to mask unusual orders. Neither problem caused an error here because the injected baskets sit well beyond ordinary purchases. I would first test it on real-world data and manually verify flagged orders before taking any action.
 
 ## Restaurant recommendations
 
