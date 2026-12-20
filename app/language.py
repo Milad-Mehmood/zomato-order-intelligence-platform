@@ -1,4 +1,4 @@
-"""CPU inference for the three public checkpoints. No remote code execution."""
+"""CPU inference for the four public checkpoints. No remote code execution."""
 from functools import lru_cache
 from app.checkpoints import checkpoint
 
@@ -10,18 +10,19 @@ torch.manual_seed(42)
 CHECKPOINTS = {
     "dense": ("sentence-transformers/all-MiniLM-L6-v2", AutoModel),
     "cross": ("cross-encoder/ms-marco-MiniLM-L-6-v2", AutoModelForSequenceClassification),
+    "routing": ("Qwen/Qwen2.5-1.5B-Instruct", AutoModelForCausalLM),
     "chat": ("Qwen/Qwen2.5-0.5B-Instruct", AutoModelForCausalLM),
 }
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=4)
 def load(kind):
     path, loader = CHECKPOINTS[kind]
     path = checkpoint(path)
     tokenizer = AutoTokenizer.from_pretrained(path)
-    if kind == "chat":
+    if kind in ("chat", "routing"):
         tokenizer.padding_side = "left"
-    model = loader.from_pretrained(path, use_safetensors=True, dtype=torch.bfloat16 if kind == "chat" else torch.float32)
+    model = loader.from_pretrained(path, use_safetensors=True, dtype=torch.bfloat16 if kind in ("chat", "routing") else torch.float32)
     return tokenizer, model.eval()
 
 

@@ -31,7 +31,7 @@ def triage():
     sample = tickets.sample(100, random_state=42)
     actual = sample.category.tolist()
     texts = sample.text.tolist()
-    report.append("## Ticket routing\n\nQwen2.5-0.5B-Instruct, greedy decoding, batches of ten. "
+    report.append("## Ticket routing\n\nQwen2.5-1.5B-Instruct reads batches of ten. Greedy decoding is restricted to valid JSON labels. Only the first category token varies. The grammar fixes the rest, so the invalid rate measures format enforcement. "
                   "The same 100 sampled rows are evaluated twice. Matrices use true classes in rows. "
                   "Invalid replies count as errors and are excluded from the six predicted columns.")
     results = {}
@@ -57,10 +57,12 @@ def triage():
         matrix = confusion_matrix(actual, guesses, labels=LABELS)
         table(["True / predicted", *LABELS], [[key, *row] for key, row in zip(LABELS, matrix)])
         print(variant, accuracy, invalid, flush=True)
+    sample[["ticket_id", "category"]].assign(**results).to_csv(
+        "experiments/ticket_predictions.csv", index=False)
     pairs = list(zip(actual, results["zero"], results["few"]))
     fixes = sum(z != y and f == y for y, z, f in pairs)
     errors = sum(z == y and f != y for y, z, f in pairs)
-    report.append(f"The six worked examples pass the text-disjointness check. They corrected {fixes} "
+    report.append(f"The six examples pass the text-disjointness check. The few-shot prompt corrected {fixes} "
                   f"previous errors and introduced {errors} new ones. The change in accuracy was "
                   f"{fixes-errors:+d} percentage points on these tickets. The repeated complaint templates "
                   "limit how well these figures predict performance on new customer wording.")

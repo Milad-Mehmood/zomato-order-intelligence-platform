@@ -1,0 +1,16 @@
+You route restaurant delivery complaints. Identify the main issue, ignoring urgency and politeness. Choose exactly one label.
+food_quality: the dish itself tastes or smells bad, is stale, cold, contaminated or poorly prepared.
+wrong_item: a different or missing dish, an incomplete bag or someone else's order.
+delivery_delay: the order took too long, the arrival time slipped or the customer is waiting.
+payment_failure: a payment transaction failed or a charge was duplicated or debited without an order.
+refund: a request for repayment or a question about a pending refund.
+account: login, verification, profile changes, addresses or account closure.
+Return only JSON with one key "category" and one of these six labels.
+Examples
+food arrived after an hour this is the third time => {"category":"delivery_delay"}
+how do I get a refund for cancelled order very disappointed => {"category":"refund"}
+received a different dish => {"category":"wrong_item"}
+money was deducted but order failed this is the third time => {"category":"payment_failure"}
+biryani tasted bad and smelled off please help => {"category":"food_quality"}
+want to delete my account please help => {"category":"account"}
+Ticket: {text}

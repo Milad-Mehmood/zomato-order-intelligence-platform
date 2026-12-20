@@ -2,53 +2,53 @@
 
 ## Ticket routing
 
-Qwen2.5-0.5B-Instruct, greedy decoding, batches of ten. The same 100 sampled rows are evaluated twice. Matrices use true classes in rows. Invalid replies count as errors and are excluded from the six predicted columns.
+Qwen2.5-1.5B-Instruct reads batches of ten. Greedy decoding is restricted to valid JSON labels. Only the first category token varies. The grammar fixes the rest, so the invalid rate measures format enforcement. The same 100 sampled rows are evaluated twice. Matrices use true classes in rows. Invalid replies count as errors and are excluded from the six predicted columns.
 
 ### Zero-shot
 
-Accuracy 54.0%. Invalid outputs 0/100 (0.0%).
+Accuracy 100.0%. Invalid outputs 0/100 (0.0%).
 
 | Label | Precision | Recall |
 | --- | --- | --- |
-| delivery_delay | 1.0000 | 0.4444 |
-| refund | 1.0000 | 0.6154 |
-| wrong_item | 0.3051 | 1.0000 |
-| payment_failure | 0.7500 | 0.6522 |
-| food_quality | 0.0000 | 0.0000 |
-| account | 1.0000 | 0.3846 |
-
-| True / predicted | delivery_delay | refund | wrong_item | payment_failure | food_quality | account |
-| --- | --- | --- | --- | --- | --- | --- |
-| delivery_delay | 8 | 0 | 10 | 0 | 0 | 0 |
-| refund | 0 | 8 | 5 | 0 | 0 | 0 |
-| wrong_item | 0 | 0 | 18 | 0 | 0 | 0 |
-| payment_failure | 0 | 0 | 8 | 15 | 0 | 0 |
-| food_quality | 0 | 0 | 15 | 0 | 0 | 0 |
-| account | 0 | 0 | 3 | 5 | 0 | 5 |
-
-### Few-shot
-
-Accuracy 88.0%. Invalid outputs 0/100 (0.0%).
-
-| Label | Precision | Recall |
-| --- | --- | --- |
-| delivery_delay | 1.0000 | 0.9444 |
+| delivery_delay | 1.0000 | 1.0000 |
 | refund | 1.0000 | 1.0000 |
-| wrong_item | 0.6207 | 1.0000 |
-| payment_failure | 0.9583 | 1.0000 |
-| food_quality | 1.0000 | 0.4000 |
-| account | 1.0000 | 0.8462 |
+| wrong_item | 1.0000 | 1.0000 |
+| payment_failure | 1.0000 | 1.0000 |
+| food_quality | 1.0000 | 1.0000 |
+| account | 1.0000 | 1.0000 |
 
 | True / predicted | delivery_delay | refund | wrong_item | payment_failure | food_quality | account |
 | --- | --- | --- | --- | --- | --- | --- |
-| delivery_delay | 17 | 0 | 1 | 0 | 0 | 0 |
+| delivery_delay | 18 | 0 | 0 | 0 | 0 | 0 |
 | refund | 0 | 13 | 0 | 0 | 0 | 0 |
 | wrong_item | 0 | 0 | 18 | 0 | 0 | 0 |
 | payment_failure | 0 | 0 | 0 | 23 | 0 | 0 |
-| food_quality | 0 | 0 | 9 | 0 | 6 | 0 |
-| account | 0 | 0 | 1 | 1 | 0 | 11 |
+| food_quality | 0 | 0 | 0 | 0 | 15 | 0 |
+| account | 0 | 0 | 0 | 0 | 0 | 13 |
 
-The six worked examples pass the text-disjointness check. They corrected 34 previous errors and introduced 0 new ones. The change in accuracy was +34 percentage points on these tickets. The repeated complaint templates limit how well these figures predict performance on new customer wording.
+### Few-shot
+
+Accuracy 100.0%. Invalid outputs 0/100 (0.0%).
+
+| Label | Precision | Recall |
+| --- | --- | --- |
+| delivery_delay | 1.0000 | 1.0000 |
+| refund | 1.0000 | 1.0000 |
+| wrong_item | 1.0000 | 1.0000 |
+| payment_failure | 1.0000 | 1.0000 |
+| food_quality | 1.0000 | 1.0000 |
+| account | 1.0000 | 1.0000 |
+
+| True / predicted | delivery_delay | refund | wrong_item | payment_failure | food_quality | account |
+| --- | --- | --- | --- | --- | --- | --- |
+| delivery_delay | 18 | 0 | 0 | 0 | 0 | 0 |
+| refund | 0 | 13 | 0 | 0 | 0 | 0 |
+| wrong_item | 0 | 0 | 18 | 0 | 0 | 0 |
+| payment_failure | 0 | 0 | 0 | 23 | 0 | 0 |
+| food_quality | 0 | 0 | 0 | 0 | 15 | 0 |
+| account | 0 | 0 | 0 | 0 | 0 | 13 |
+
+The six examples pass the text-disjointness check. The few-shot prompt corrected 0 previous errors and introduced 0 new ones. The change in accuracy was +0 percentage points on these tickets. The repeated complaint templates limit how well these figures predict performance on new customer wording.
 
 ## Retrieval
 
